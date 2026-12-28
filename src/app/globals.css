@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-heading: var(--font-montserrat);
+  --font-sans: var(--font-inter);
+}
+
+/* Colours sampled from the reference design */
+@theme {
+  --color-brand: #fdcd06;
+  --color-brand-hero: #ffcc01;
+  --color-amber: #fbbf24;
+  --color-amber-dot: #f59e0b;
+  --color-cream: #fffbeb;
+  --color-cream-border: #fde68a;
+  --color-navy: #0f172a;
+  --color-slate: #475569;
+  --color-slate-light: #64748b;
+  --color-ink: #1a1a1a;
+  --color-graphite: #434343;
+  --color-body: #333333;
+  --color-youtube: #ff0000;
+  --color-play: #dc2626;
+  --color-success: #34d399;
+  --color-star: #ffc107;
+  --color-review-border: #3686f7;
+  --color-faq-title: #170f49;
+  --color-faq-text: #6f6c90;
+  --color-faq-border: #f1f2f9;
+
+  --animate-marquee: marquee 50s linear infinite;
+  --animate-marquee-reverse: marquee 50s linear infinite reverse;
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  /* The review row repeats its cards four times, so a quarter is one full set */
+  @keyframes marquee {
+    to {
+      transform: translateX(-25%);
+    }
+  }
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  section[id] {
+    scroll-margin-top: 63px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+}
+
+/* 1440px design frame with its 58px side margins */
+@utility frame {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: clamp(20px, 4.03vw, 58px);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
