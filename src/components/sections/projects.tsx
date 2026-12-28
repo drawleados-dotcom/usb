@@ -13,7 +13,7 @@ function ProjectCard({ project, href }: { project: Content["projects"][number]; 
   return (
     <article className="flex w-(--card) shrink-0 snap-start flex-col overflow-hidden rounded-[40px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_2px_4px_rgba(0,0,0,0.12)]">
       <div className="relative aspect-[410/516] pin:aspect-auto pin:min-h-0 pin:flex-1">
-        <Image src={project.image} alt={`${project.name}, ${project.location}`} fill sizes="410px" className="object-cover" />
+        <Image src={project.image} alt={`${project.name}, ${project.location}`} fill sizes="(min-width: 768px) 660px, 480px" className="object-cover" />
       </div>
       <div className="px-[19px] pt-4 pb-[25px]">
         <h3 className="font-heading text-[25px] leading-10 font-medium tracking-[-0.044em] md:text-[32px]">{project.name}</h3>

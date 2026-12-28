@@ -18,7 +18,7 @@ const project = (name: string, image: number, status: string) => ({
   location: "Perumbakkam, Chennai",
   plot: "6,200 Sq.Ft Plot Area",
   buildUp: "6,200 Sq.Ft Build Up",
-  image: `/images/project-${image}.jpg`,
+  image: `/images/project-${image}.webp`,
   link: "",
 });
 
