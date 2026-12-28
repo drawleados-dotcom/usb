@@ -91,8 +91,18 @@ export const defaultContent = {
   stories: [story, story, story, story],
   projects: [
     project("Compact Villa", 1, "delivered"),
-    project("Anitha", 2, "delivered"),
-    project("Compact Villa", 3, "delivered"),
+    {
+      ...project("Mr. Balaji", 2, "delivered"),
+      location: "Manivakkam, Chennai",
+      plot: "1,163 Sq.Ft Plot Area",
+      buildUp: "1,997 Sq.Ft Build Up",
+    },
+    {
+      ...project("Mr. Jawahar Babu", 3, "delivered"),
+      location: "Kolathur, Chennai",
+      plot: "2,603 Sq.Ft Plot Area",
+      buildUp: "3,521 Sq.Ft Build Up",
+    },
     {
       ...project("Mr. Jaysun Rajan", 4, "delivered"),
       location: "Kelambakkam, Chennai",
