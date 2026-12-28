@@ -72,14 +72,11 @@ export const sections: Section[] = [
   {
     key: "stories",
     title: "Customer stories",
-    description: "Video cards under the YouTube channel banner.",
+    description: "Video tour cards below the project numbers.",
     group: "Showcase",
     list: { item: "story", titleField: "name", min: 1, max: 24 },
     fields: [
       text("name", "Customer name", { max: 60 }),
-      text("area", "Plot and build-up"),
-      area("quote", "Quote", { max: 300 }),
-      text("handedOver", "Handover note", { max: 60 }),
       text("location", "Location", { max: 60 }),
       image(),
       link("link", "Video link", { optional: true, help: "Leave empty to use the general Watch Tour link." }),
@@ -123,6 +120,8 @@ export const sections: Section[] = [
     fields: [
       text("heroBadge", "Badge", { heading: "Hero" }),
       title("heroTitle"),
+      text("storiesTitle", "Heading", { heading: "Customer stories" }),
+      area("storiesText", "Paragraph"),
       text("aboutBadge", "Badge", { heading: "About" }),
       title("aboutTitle"),
       area("aboutText", "Paragraph"),
@@ -186,13 +185,11 @@ export const sections: Section[] = [
   {
     key: "channel",
     title: "YouTube channel",
-    description: "The channel banner above the customer stories.",
+    description: "The channel name and Subscribe button above the customer stories.",
     group: "Content",
     fields: [
       text("name", "Channel name", { max: 60 }),
       text("subscribers", "Subscribers", { max: 12 }),
-      text("stories", "Project stories", { max: 12 }),
-      text("views", "Views", { max: 12 }),
     ],
   },
   {

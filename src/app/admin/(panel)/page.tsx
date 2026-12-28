@@ -18,7 +18,6 @@ function findPlaceholders({ links, nav }: Content, updated: Partial<Record<Secti
   const todo: { section: SectionKey; text: string }[] = [];
   if (links.consultation === defaults.consultation) todo.push({ section: "links", text: "Add your WhatsApp link for Book a Consultation" });
   if (links.contact === defaults.contact) todo.push({ section: "links", text: "Add a phone, email or page for Contact Us" });
-  if (links.youtube === defaults.youtube) todo.push({ section: "links", text: "Add your YouTube channel link" });
   if (nav.some((item) => item.label === "Blog" && item.href === "#team")) todo.push({ section: "nav", text: "Point Blog to a real page, or remove it" });
   if (nav.some((item) => item.label === "Construction Calculator" && item.href === "#packages"))
     todo.push({ section: "nav", text: "Point Construction Calculator to a real page, or remove it" });
