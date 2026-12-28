@@ -1,4 +1,4 @@
-import { Play } from "lucide-react";
+import { MapPin, Play } from "lucide-react";
 import Image from "next/image";
 import { ContentLink } from "@/components/shared/content-link";
 import { CheckDisc, YouTubeIcon } from "@/components/shared/icons";
@@ -6,29 +6,39 @@ import type { Content } from "@/lib/content/defaults";
 import { getContent } from "@/lib/content/store";
 
 function ChannelCard({ channel, href }: { channel: Content["channel"]; href: string }) {
+  const stats = [
+    { value: channel.subscribers, label: "Subscribers" },
+    { value: channel.stories, label: "Project stories" },
+    { value: channel.views, label: "Views" },
+  ];
   return (
-    <div className="flex min-h-36 flex-col items-start gap-5 rounded-3xl border border-black/5 bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.05)] sm:flex-row sm:items-center md:px-8">
-      <Image src="/images/channel-avatar.png" alt="" width={94} height={94} className="-m-[7px] shrink-0" />
-      <div className="grow">
-        <h2 className="flex items-center gap-[10px] font-heading text-[20px] leading-[30px] font-semibold tracking-[-0.06em] text-navy md:text-[24px]">
+    <div className="grid items-center gap-7 rounded-[28px] bg-[#1c1c1c] p-6 text-white sm:p-8 lg:grid-cols-[1fr_auto_auto] lg:gap-8 xl:gap-14 xl:px-10">
+      <div className="flex items-center gap-5">
+        <span className="relative flex size-20 shrink-0 items-center justify-center rounded-full border-[3px] border-brand bg-white">
+          <Image src="/images/logo.png" alt="" width={54} height={38} />
+          <span className="absolute -right-1 bottom-0 flex size-6 items-center justify-center rounded-full bg-youtube ring-[3px] ring-[#1c1c1c]">
+            <Play className="ml-px size-2.5 fill-current" />
+          </span>
+        </span>
+        <h2 className="font-heading text-[22px] leading-[1.25] font-semibold tracking-[-0.02em] text-balance lg:text-[22px] xl:text-[26px]">
           {channel.name}
-          <CheckDisc className="size-4 text-amber-dot" />
+          <CheckDisc className="ml-2.5 inline size-[18px] align-[-1px] text-amber-dot" />
         </h2>
-        <p className="mt-1 flex flex-wrap gap-x-[13px] text-[14px] leading-5 text-slate-light [&_b]:font-bold [&_b]:text-navy">
-          <span><b>{channel.subscribers}</b> subscribers</span>
-          <span aria-hidden className="text-[#cbd5e1]">•</span>
-          <span><b>{channel.stories}</b> project stories</span>
-          <span aria-hidden className="text-[#cbd5e1]">•</span>
-          <span><b>{channel.views}</b> views</span>
-        </p>
       </div>
+      <dl className="grid grid-cols-[repeat(3,auto)] divide-x max-lg:justify-between sm:max-lg:justify-start divide-white/15 max-lg:border-t max-lg:border-white/15 max-lg:pt-6">
+        {stats.map((stat) => (
+          <div key={stat.label} className="flex flex-col-reverse justify-end px-2 first:pl-0 last:pr-0 min-[380px]:px-4 sm:px-6 xl:px-7">
+            <dt className="mt-1.5 text-[13px] leading-5 whitespace-nowrap text-white/70 sm:text-[14px]">{stat.label}</dt>
+            <dd className="font-heading text-[24px] leading-none font-semibold tracking-[-0.02em] text-brand md:text-[30px]">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
       <ContentLink
         href={href}
-        className="flex h-11 items-center gap-[10px] rounded-full bg-youtube px-6 text-[14px] font-medium text-white transition hover:brightness-95"
+        className="flex h-12 items-center justify-center gap-3 rounded-full bg-youtube sm:justify-self-start px-7 text-[16px] font-semibold text-white transition hover:brightness-90 focus-visible:outline-white"
       >
-        <YouTubeIcon className="h-[14px] w-5" />
+        <YouTubeIcon className="h-[15px] w-[22px]" />
         Subscribe
-        <span className="flex h-5 items-center rounded-full bg-white px-[14px] text-[12px] text-black">{channel.subscribers}</span>
       </ContentLink>
     </div>
   );
@@ -36,32 +46,41 @@ function ChannelCard({ channel, href }: { channel: Content["channel"]; href: str
 
 function StoryCard({ story, href }: { story: Content["stories"][number]; href: string }) {
   return (
-    <article className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
-      <ContentLink href={href} aria-label={`Watch the ${story.name} home tour`} className="relative block h-[164px]">
-        <Image src={story.image} alt="" fill sizes="(min-width: 1280px) 313px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
-        <span className="absolute top-1/2 left-1/2 flex size-[46px] -translate-x-1/2 -translate-y-[72%] items-center justify-center rounded-full bg-play text-white">
-          <Play className="ml-0.5 size-[15px] fill-current" />
+    <article className="group flex flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_10px_30px_-12px_rgba(15,23,42,0.18)] transition-shadow duration-300 hover:shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_20px_40px_-14px_rgba(15,23,42,0.32)]">
+      <ContentLink href={href} aria-label={`Watch the ${story.name} home tour`} className="relative block aspect-[4/3] overflow-hidden focus-visible:-outline-offset-4">
+        <Image
+          src={story.image}
+          alt=""
+          fill
+          sizes="(min-width: 1280px) 420px, (min-width: 640px) 50vw, 100vw"
+          className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+        />
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-black/70 to-transparent" />
+        <span className="absolute bottom-4 left-5 flex items-center gap-3 text-[15px] font-semibold text-white">
+          <span className="flex size-10 items-center justify-center rounded-full bg-brand text-black">
+            <Play className="ml-0.5 size-4 fill-current" />
+          </span>
+          Watch tour
         </span>
       </ContentLink>
-      <div className="px-[13px] pt-[15px] pb-[19px]">
-        <div className="relative">
-          <h3 className="font-heading text-[18px] leading-[22px] font-semibold tracking-[-0.055em] text-navy">{story.name}</h3>
-          <p className="mt-1 text-[12px] leading-4 text-slate-light">{story.area}</p>
-          <ContentLink
-            href={href}
-            className="absolute top-[7px] -right-[2px] flex h-5 items-center rounded-full border border-[#f0f0f0] bg-white px-[9px] text-[10px] font-medium text-amber"
-          >
-            Watch Tour
-          </ContentLink>
-        </div>
-        <blockquote className="mt-[14px] text-[11px] leading-4 text-slate/80 italic">&quot;{story.quote}&quot;</blockquote>
-        <div className="mt-[11px] flex items-center justify-between border-t border-black/[0.03] pt-[14px] pr-3 text-[10px] leading-4">
-          <span className="flex items-center gap-[7px] font-medium text-[#313131]">
-            <CheckDisc className="size-[13px] text-success" />
-            {story.handedOver}
-          </span>
-          <span className="text-[#8e8e8e]">{story.location}</span>
-        </div>
+      <div className="flex grow flex-col p-5">
+        <h3 className="font-heading text-[20px] leading-7 font-semibold tracking-[-0.02em] text-navy">{story.name}</h3>
+        <p className="mt-1 flex items-center gap-1.5 text-[14px] leading-5 text-slate">
+          <MapPin aria-hidden className="size-[15px] shrink-0 text-amber-dot" />
+          {story.location}
+        </p>
+        <ul className="mt-3.5 flex flex-wrap gap-2 text-[12px] leading-6 font-medium text-[#181613]">
+          {story.area.split("·").map((part) => (
+            <li key={part} className="rounded-full bg-[#f5f5f5] px-2.5">
+              {part.trim()}
+            </li>
+          ))}
+        </ul>
+        <blockquote className="mt-4 mb-5 text-[14px] leading-[1.6] text-pretty text-slate">“{story.quote}”</blockquote>
+        <p className="mt-auto flex items-center gap-2 border-t border-black/[0.08] pt-4 text-[13px] leading-5 font-medium text-navy">
+          <CheckDisc className="size-4 shrink-0 text-success" />
+          {story.handedOver}
+        </p>
       </div>
     </article>
   );
@@ -72,7 +91,7 @@ export async function Stories() {
   return (
     <section aria-label="Customer stories" className="frame pb-[53px]">
       <ChannelCard channel={channel} href={links.youtube} />
-      <div className="mt-8 grid gap-6 sm:grid-cols-2 xl:mt-[49px] xl:grid-cols-4">
+      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:mt-8 xl:grid-cols-4">
         {stories.map((story, i) => (
           <StoryCard key={i} story={story} href={story.link || links.tour} />
         ))}
