@@ -1,16 +1,11 @@
 /** Original homepage content. Anything saved in the admin panel overrides it. */
 const YOUTUBE = "https://www.youtube.com/@UrbanspaceBuilders";
 
-const story = {
-  name: "Mr. Velmurugan",
-  area: "3,600 sq.ft Plot · 1,260 sq.ft Build-up",
-  quote:
-    "The attention to natural lighting & high ceilings transformed our vision into a luxury reality. Everyday feels like living in a premium resort.",
-  handedOver: "Handed Over Oct 2024",
-  location: "Anna Nagar, Chennai",
-  image: "/images/testimonial.jpg",
-  link: "",
-};
+const video = (title: string, image: number, id: string) => ({
+  title,
+  image: `/images/video-${image}.webp`,
+  link: `https://www.youtube.com/watch?v=${id}`,
+});
 
 const project = (name: string, image: number, status: string) => ({
   name,
@@ -88,7 +83,12 @@ export const defaultContent = {
     { value: "200,000+", label: "Sq.ft Projects" },
   ],
   channel: { name: "Urbanspace Builders", subscribers: "109K", stories: "445", views: "28M" },
-  stories: [story, story, story, story],
+  stories: [
+    video("A glimpse of Urban Space Builders’ Ayudha Pooja Celebration.", 1, "Li0oSRe2N24"),
+    video("Mr. Suresh’s Home Construction Experience", 2, "j9VXIHDY0DY"),
+    video("Mr. Kalyanasundaram Home Interior", 3, "RrPCqDj56Y4"),
+    video("Complete Home Walkthrough of Mr. Jaysun", 4, "Q9X5pT5FXBA"),
+  ],
   projects: [
     project("Compact Villa", 1, "delivered"),
     {
