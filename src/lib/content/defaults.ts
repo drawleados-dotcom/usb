@@ -93,7 +93,12 @@ export const defaultContent = {
     project("Compact Villa", 1, "delivered"),
     project("Anitha", 2, "delivered"),
     project("Compact Villa", 3, "delivered"),
-    project("Compact Villa", 3, "delivered"),
+    {
+      ...project("Mr. Jaysun Rajan", 4, "delivered"),
+      location: "Kelambakkam, Chennai",
+      plot: "1,100 Sq.Ft Plot Area",
+      buildUp: "1,100 Sq.Ft Build Up",
+    },
     project("Anitha", 2, "under-construction"),
     project("Compact Villa", 3, "under-construction"),
     project("Compact Villa", 1, "under-construction"),
