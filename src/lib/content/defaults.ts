@@ -3,6 +3,10 @@ const YOUTUBE = "https://www.youtube.com/@UrbanspaceBuilders";
 
 const story = {
   name: "Mr. Velmurugan",
+  area: "3,600 sq.ft Plot · 1,260 sq.ft Build-up",
+  quote:
+    "The attention to natural lighting & high ceilings transformed our vision into a luxury reality. Everyday feels like living in a premium resort.",
+  handedOver: "Handed Over Oct 2024",
   location: "Anna Nagar, Chennai",
   image: "/images/testimonial.jpg",
   link: "",
@@ -22,8 +26,6 @@ export const defaultContent = {
   text: {
     heroBadge: "19+ Years of Trusted Experience",
     heroTitle: "Premium Home Construction\nSimplified for Chennai’s Working\nProfessionals",
-    storiesTitle: "See the homes we’ve built",
-    storiesText: "Take a video tour with the families who live in them.",
     aboutBadge: "About Urban Space Builders",
     aboutTitle: "Premium Home Construction for Chennai’s Working Professionals",
     aboutText:
@@ -85,7 +87,7 @@ export const defaultContent = {
     { value: "150+", label: "Contractors" },
     { value: "200,000+", label: "Sq.ft Projects" },
   ],
-  channel: { name: "Urbanspace Builders", subscribers: "109K" },
+  channel: { name: "Urbanspace Builders", subscribers: "109K", stories: "445", views: "28M" },
   stories: [story, story, story, story],
   projects: [
     project("Compact Villa", 1, "delivered"),
