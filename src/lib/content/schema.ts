@@ -84,7 +84,7 @@ export const sections: Section[] = [
   {
     key: "reviews",
     title: "Reviews",
-    description: "Cards in the two scrolling review rows.",
+    description: "Shown only while live Google reviews are not connected.",
     group: "Showcase",
     list: { item: "review", titleField: "name", min: 1, max: 24 },
     fields: [

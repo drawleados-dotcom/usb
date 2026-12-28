@@ -22,7 +22,7 @@ function findPlaceholders({ links, nav }: Content, updated: Partial<Record<Secti
   if (nav.some((item) => item.label === "Construction Calculator" && item.href === "#packages"))
     todo.push({ section: "nav", text: "Point Construction Calculator to a real page, or remove it" });
   if (!updated.projects) todo.push({ section: "projects", text: "Replace the sample projects" });
-  if (!updated.reviews) todo.push({ section: "reviews", text: "Replace the sample reviews with real ones" });
+  if (!updated.reviews && !process.env.GOOGLE_PLACES_API_KEY) todo.push({ section: "reviews", text: "Replace the sample reviews with real ones" });
   if (!updated.faqs) todo.push({ section: "faqs", text: "Check the drafted FAQ answers" });
   return todo;
 }
