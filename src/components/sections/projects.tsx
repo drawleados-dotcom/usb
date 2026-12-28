@@ -5,14 +5,14 @@ import { Heading, Lead } from "@/components/shared/heading";
 import { Lines } from "@/components/shared/lines";
 import { SectionBadge } from "@/components/shared/section-badge";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { projectStatuses, type Content } from "@/lib/content/defaults";
 import { getContent } from "@/lib/content/store";
+import { ProjectTabs } from "./project-tabs";
 
 function ProjectCard({ project, href }: { project: Content["projects"][number]; href: string }) {
   return (
-    <article className="flex w-[300px] shrink-0 snap-start flex-col overflow-hidden rounded-[40px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_2px_4px_rgba(0,0,0,0.12)] md:w-[410px]">
-      <div className="relative aspect-[410/516]">
+    <article className="flex w-(--card) shrink-0 snap-start flex-col overflow-hidden rounded-[40px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_2px_4px_rgba(0,0,0,0.12)]">
+      <div className="relative aspect-[410/516] pin:aspect-auto pin:min-h-0 pin:flex-1">
         <Image src={project.image} alt={`${project.name}, ${project.location}`} fill sizes="410px" className="object-cover" />
       </div>
       <div className="px-[19px] pt-4 pb-[25px]">
@@ -50,24 +50,14 @@ export async function Projects() {
           <Lines text={text.projectsText} />
         </Lead>
       </div>
-      <Tabs defaultValue={tabs[0]?.value} className="mt-7">
-        <TabsList aria-label="Project status">
-          {tabs.map((tab) => (
-            <TabsTrigger key={tab.value} value={tab.value}>
-              {tab.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {tabs.map((tab) => (
-          <TabsContent key={tab.value} value={tab.value} className="mt-8 text-left md:mt-[55px]">
-            <div className="no-scrollbar flex snap-x snap-proximity gap-5 overflow-x-auto scroll-pl-(--gutter) px-(--gutter) py-1 [--gutter:20px] md:[--gutter:max(56px,calc((100vw-1440px)/2+56px))]">
-              {tab.projects.map((item, i) => (
-                <ProjectCard key={i} project={item} href={item.link || links.projects} />
-              ))}
-            </div>
-          </TabsContent>
-        ))}
-      </Tabs>
+      <ProjectTabs
+        tabs={tabs.map((tab) => ({
+          value: tab.value,
+          label: tab.label,
+          count: tab.projects.length,
+          cards: tab.projects.map((item, i) => <ProjectCard key={i} project={item} href={item.link || links.projects} />),
+        }))}
+      />
       <Button asChild className="mt-[17px]">
         <ContentLink href={links.projects}>View Project</ContentLink>
       </Button>

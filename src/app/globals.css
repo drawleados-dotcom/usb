@@ -57,6 +57,34 @@
   }
 }
 
+/* Screens tall enough to hold the project cards in place while they scroll sideways */
+@custom-variant pin (@media (min-height: 560px));
+@custom-variant not-pin (@media not (min-height: 560px));
+
+@layer components {
+  .project-runway {
+    --card: 300px;
+    --gap: 20px;
+    --gutter: 20px;
+    --stage-max: 677px;
+    /* Tabs and cards fill the space below the 63px header, less a small gap, up to their design size */
+    --stage: min(100svh - 63px - 20px, var(--stage-max));
+    --stage-top: calc(63px + (100svh - 63px - var(--stage)) / 2);
+
+    @media (width >= 48rem) {
+      --card: 410px;
+      --gutter: max(56px, calc((100vw - 1440px) / 2 + 56px));
+      --stage-max: 803px;
+    }
+    /* One pixel of page scroll for each pixel the cards travel */
+    @media (min-height: 560px) {
+      height: calc(
+        var(--stage) + max(0px, var(--count) * (var(--card) + var(--gap)) - var(--gap) + 2 * var(--gutter) - 100vw)
+      );
+    }
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
