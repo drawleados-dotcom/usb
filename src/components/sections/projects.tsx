@@ -11,7 +11,7 @@ import { ProjectTabs } from "./project-tabs";
 
 function ProjectCard({ project, href }: { project: Content["projects"][number]; href: string }) {
   return (
-    <article className="flex w-(--card) shrink-0 snap-start flex-col overflow-hidden rounded-[40px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_2px_4px_rgba(0,0,0,0.12)]">
+    <article className="flex w-(--card) shrink-0 snap-start flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_2px_4px_rgba(0,0,0,0.12)]">
       <div className="relative aspect-[410/516] pin:aspect-auto pin:min-h-0 pin:flex-1">
         <Image src={project.image} alt={`${project.name}, ${project.location}`} fill sizes="(min-width: 768px) 660px, 480px" className="object-cover" />
       </div>
