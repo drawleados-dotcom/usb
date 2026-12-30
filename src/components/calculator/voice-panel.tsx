@@ -4,15 +4,23 @@ import { LoaderCircle, Mic, Square } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useRecorder } from "@/components/voice/use-recorder";
+import { voiceLanguages, type VoiceLanguage } from "@/lib/voice/languages";
 import type { CalculatorConfig } from "@/lib/calculator/engine";
 import { ApiError, extractValues, transcribeAudio, type VoiceResult } from "./api";
-import { VoiceGuide } from "./voice-guide";
+import { Choice } from "./controls";
+import { VoiceGuide, guides } from "./voice-guide";
 
-type VoicePanelProps = { config: CalculatorConfig; onResult: (result: VoiceResult) => void; onManual: () => void };
+type VoicePanelProps = {
+  config: CalculatorConfig;
+  language: VoiceLanguage;
+  onLanguage: (language: VoiceLanguage) => void;
+  onResult: (result: VoiceResult) => void;
+  onManual: () => void;
+};
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-export function VoicePanel({ config, onResult, onManual }: VoicePanelProps) {
+export function VoicePanel({ config, language, onLanguage, onResult, onManual }: VoicePanelProps) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** Kept so a failed second step can be retried without speaking again. */
@@ -37,7 +45,7 @@ export function VoicePanel({ config, onResult, onManual }: VoicePanelProps) {
   function process(audio: Blob) {
     return run(async () => {
       setBusy("Converting your speech to text…");
-      const voice = await transcribeAudio(audio);
+      const voice = await transcribeAudio(audio, language);
       setHeard(voice);
       await extract(voice);
     });
@@ -57,9 +65,24 @@ export function VoicePanel({ config, onResult, onManual }: VoicePanelProps) {
         <h2 id="voice-title" className="font-heading text-[22px] leading-tight font-semibold text-navy md:text-[26px]">
           Tell us about your home
         </h2>
-        <p className="mx-auto mt-2 max-w-[560px] text-[15px] leading-6 text-slate">
-          Tap the microphone and answer the questions in one go. For example: “A G plus 1 house on a 1,200 square feet plot, 1,000 square
-          feet on each floor, Premium package, parking for one car, and solar panels.”
+        <fieldset disabled={Boolean(busy) || recorder.state !== "idle"} className="mt-5 disabled:opacity-50">
+          <legend className="mx-auto text-[14px] text-slate">Which language will you speak?</legend>
+          <div className="mt-2 flex flex-wrap justify-center gap-2">
+            {voiceLanguages.map(({ value, label }) => (
+              <Choice
+                key={value}
+                name="voice-language"
+                checked={language === value}
+                onSelect={() => onLanguage(value)}
+                className="flex h-11 items-center rounded-full px-5 text-[15px] font-medium"
+              >
+                <span lang={value}>{label}</span>
+              </Choice>
+            ))}
+          </div>
+        </fieldset>
+        <p lang={language} className="mx-auto mt-5 max-w-[560px] text-[15px] leading-6 text-slate">
+          {guides[language].intro}
         </p>
 
         <div className="mt-8 flex min-h-[168px] flex-col items-center justify-center">
@@ -129,7 +152,7 @@ export function VoicePanel({ config, onResult, onManual }: VoicePanelProps) {
           not the audio. Please don’t say personal details.
         </p>
       </section>
-      <VoiceGuide config={config} />
+      <VoiceGuide config={config} language={language} />
     </div>
   );
 }

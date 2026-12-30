@@ -17,7 +17,7 @@ const config = {
 };
 const area = (amount, unit = "sqft") => ({ amount, length: null, width: null, unit });
 const empty = {
-  plot_area: null, built_up_area: null, built_up_scope: "unclear", floors: null, parking_cars: null, package: null, extras: [], other_details: [],
+  plot_area: null, built_up_area: null, built_up_scope: "unclear", floors: null, floors_unclear: false, parking_cars: null, package: null, extras: [], other_details: [],
 };
 const read = (values) => readExtraction(config, { ...empty, ...values });
 
@@ -57,6 +57,21 @@ test("recognises a spoken total the model wasn't sure about", () => {
   assert.equal(perFloor("G+2 house, 3000 sq.ft"), 3000);
   assert.equal(perFloor("total three floors, 3000 sq.ft"), 3000);
   assert.equal(perFloor("total area is large, 3000 sq.ft on each floor", "per_floor"), 3000);
+});
+
+test("reads Tamil and Tanglish totals", () => {
+  const perFloor = (text) => readExtraction(config, { ...empty, built_up_area: area(3000), floors: 3 }, text).values.builtUpArea;
+  assert.equal(perFloor("G+2 வீடு, மொத்தம் 3,000 சதுர அடி"), 1000);
+  assert.equal(perFloor("G+2 veedu, mothama 3000 square feet venum"), 1000);
+  assert.equal(perFloor("மொத்தம் 3 floors, ஒவ்வொரு floor-க்கும் 3000 சதுர அடி"), 3000);
+  assert.equal(perFloor("G+2 வீடு, 3000 சதுர அடி"), 3000);
+});
+
+test("asks to check a bare maadi count", () => {
+  const result = read({ floors: 2, floors_unclear: true });
+  assert.equal(result.values.floors, 2);
+  assert.equal(result.notes.length, 1);
+  assert.deepEqual(read({ floors: 2 }).notes, []);
 });
 
 test("keeps the cement example's unsupported details apart", () => {

@@ -4,6 +4,7 @@ import { ensureVisitor } from "@/lib/calculator/visitor";
 import { calculatorConfig } from "@/lib/calculator/config";
 import { getContent } from "@/lib/content/store";
 import { VoiceError, audioType, transcribe } from "@/lib/voice/gemini";
+import { readLanguage, type VoiceLanguage } from "@/lib/voice/languages";
 
 const BUSY = "Voice input is busy right now. Please wait a few minutes, or enter the details manually.";
 const MAX_AUDIO = 3 * 1024 * 1024;
@@ -15,8 +16,11 @@ export async function POST(request: Request) {
   if (Number(request.headers.get("content-length")) > MAX_AUDIO + 10_000) return fail("The recording is too long. Keep it under a minute.", 413);
 
   let audio: FormDataEntryValue | null = null;
+  let language: VoiceLanguage = "en";
   try {
-    audio = (await request.formData()).get("audio");
+    const form = await request.formData();
+    audio = form.get("audio");
+    language = readLanguage(form.get("language"));
   } catch {}
   if (!(audio instanceof File)) return fail("No recording was received. Please try again.", 400);
   if (!audioType(audio.type)) return fail("This audio format isn’t supported. Try another browser, or enter the details manually.", 415);
@@ -27,7 +31,7 @@ export async function POST(request: Request) {
   let transcript: string;
   try {
     const { packages, addons } = calculatorConfig(await getContent());
-    transcript = await transcribe(audio, ["sq.ft", "G+1", "G+2", ...[...packages, ...addons].map((item) => item.name)]);
+    transcript = await transcribe(audio, language, ["sq.ft", "G+1", "G+2", ...[...packages, ...addons].map((item) => item.name)]);
   } catch (error) {
     console.error("Transcription failed:", error instanceof Error ? error.message : error);
     if (error instanceof VoiceError && error.kind === "busy") return fail(BUSY, 429);

@@ -19,6 +19,7 @@ import {
 } from "@/lib/calculator/engine";
 import type { Calculation } from "@/lib/calculator/store";
 import { cn } from "@/lib/utils";
+import type { VoiceLanguage } from "@/lib/voice/languages";
 import { ApiError, saveCalculation, type VoiceResult } from "./api";
 import { AreaField, Choice, Switch, numberInput } from "./controls";
 import { History } from "./history";
@@ -56,6 +57,7 @@ export function Calculator({ config, disclaimer, voiceEnabled }: CalculatorProps
   const [step, setStep] = useState(0);
   const [form, setForm] = useState(startForm);
   const [extras, setExtras] = useState(startExtras);
+  const [language, setLanguage] = useState<VoiceLanguage>("en");
   const [voice, setVoice] = useState<VoiceResult | null>(null);
   const [touched, setTouched] = useState<string[]>([]);
   const [shown, setShown] = useState<Shown | null>(null);
@@ -220,7 +222,7 @@ export function Calculator({ config, disclaimer, voiceEnabled }: CalculatorProps
           </fieldset>
         )}
 
-        {view === "record" && <VoicePanel config={config} onResult={applyVoice} onManual={() => changeMode("manual")} />}
+        {view === "record" && <VoicePanel config={config} language={language} onLanguage={setLanguage} onResult={applyVoice} onManual={() => changeMode("manual")} />}
 
         {view === "review" && voice && (
           <Review

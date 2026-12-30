@@ -1,6 +1,7 @@
 import type { InputErrors, RawInput } from "@/lib/calculator/engine";
 import type { Extraction } from "@/lib/calculator/extract";
 import type { Calculation, CalculationSummary } from "@/lib/calculator/store";
+import type { VoiceLanguage } from "@/lib/voice/languages";
 
 export type VoiceResult = { id: string; transcript: string; text: string; extraction: Extraction; understood: boolean };
 
@@ -32,9 +33,10 @@ const post = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
-export function transcribeAudio(audio: Blob) {
+export function transcribeAudio(audio: Blob, language: VoiceLanguage) {
   const form = new FormData();
   form.set("audio", audio, "recording");
+  form.set("language", language);
   return call<{ id: string; transcript: string }>("transcribe", { method: "POST", body: form });
 }
 
