@@ -10,7 +10,7 @@ export async function Contact() {
   return (
     <section id="contact" className="bg-cream">
       <div className="frame grid items-start gap-10 py-16 lg:grid-cols-[1fr_minmax(0,560px)] lg:gap-16 xl:py-24">
-        <div>
+        <div className="lg:sticky lg:top-28">
           <SectionBadge className="bg-white">{contactForm.badge}</SectionBadge>
           <Heading className="mt-[18px] text-navy">
             <Lines text={contactForm.title} />
