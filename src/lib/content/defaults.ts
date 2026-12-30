@@ -414,7 +414,7 @@ export const defaultContent = {
     ctaText: "Talk to our team about your plot, your plans and your budget.",
     ctaButton: "Book a Consultation",
   },
-  seo: { siteName: "Urban Space Builders", siteUrl: "", image: "/images/hero.jpg", visible: "yes", verification: "" },
+  seo: { siteName: "Urban Space Builders", favicon: "/images/logo.png", siteUrl: "", image: "/images/hero.jpg", visible: "yes", verification: "" },
   seoHome: {
     title: "Urban Space Builders | Premium Home Construction in Chennai",
     description: "Premium home construction simplified for Chennai's working professionals. 19+ years of trusted experience.",

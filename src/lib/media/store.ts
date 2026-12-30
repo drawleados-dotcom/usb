@@ -2,6 +2,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { listPosts } from "@/lib/blog/store";
+import { IMAGE } from "@/lib/content/patterns";
 import { allPanels } from "@/lib/content/panels";
 import { readContent } from "@/lib/content/store";
 import { dataDir, db } from "@/lib/db";
@@ -31,6 +32,13 @@ export function listMedia(): MediaItem[] {
     .filter(({ name }) => /^[\w-]+\.(png|jpg|webp)$/.test(name))
     .map(({ name, stat }) => ({ src: `/images/${name}`, label: name, size: stat.size, createdAt: 0, original: true }));
   return [...uploads, ...originals];
+}
+
+/** The file behind a photo's address, or null when it is missing. */
+export async function readMediaFile(src: string) {
+  if (!IMAGE.test(src)) return null;
+  const folder = src.startsWith("/uploads/") ? uploadsDir : publicImages;
+  return fs.promises.readFile(path.join(folder, path.basename(src))).catch(() => null);
 }
 
 /** Where each photo is used, by address. */

@@ -466,8 +466,21 @@ const seo: Area = {
 const settings: Area = {
   path: "settings",
   title: "Settings",
-  description: "Business details, buttons and your account.",
+  description: "Website icon and title, business details, buttons and your account.",
   panels: [
+    {
+      id: "website",
+      title: "Website icon, title and description",
+      description: "What people see in the browser tab and in Google. Other pages have their own title and description under SEO.",
+      view: "/",
+      parts: [
+        part("seo", [
+          image({ name: "favicon", label: "Favicon (browser tab icon)", help: "Use a square picture with a simple symbol. It is shown very small, on white." }),
+          text("siteName", "Website name", { max: 60 }),
+        ]),
+        part("seoHome", [seoFields[0], seoFields[1]], "Homepage title and description"),
+      ],
+    },
     {
       id: "business",
       title: "Business details",

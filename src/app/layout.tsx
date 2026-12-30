@@ -16,7 +16,12 @@ const inter = Inter({
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getContent();
-  return { title: seo.siteName, ...(seo.verification && { verification: { google: seo.verification } }) };
+  return {
+    title: seo.siteName,
+    // The changing address makes browsers fetch a new icon straight away.
+    icons: { icon: `/favicon.ico?v=${encodeURIComponent(seo.favicon.split("/").pop() ?? "")}` },
+    ...(seo.verification && { verification: { google: seo.verification } }),
+  };
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
