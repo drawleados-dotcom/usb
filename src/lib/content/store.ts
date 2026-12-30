@@ -13,7 +13,11 @@ export function readContent(): Content {
     if (!(key in defaultContent)) continue;
     const saved = JSON.parse(String(row.value));
     // Fields added after a save fall back to their default.
-    content[key] = Array.isArray(saved) ? saved : { ...defaultContent[key as "text"], ...saved };
+    const defaults = defaultContent[key as SectionKey];
+    content[key] =
+      Array.isArray(saved) && Array.isArray(defaults)
+        ? saved.map((row, i) => ({ ...(defaults[i] ?? defaults[0]), ...row }))
+        : { ...defaults, ...saved };
   }
   return content as Content;
 }
@@ -26,13 +30,14 @@ export async function getContent() {
   return readContent();
 }
 
+/** Fields the value leaves out keep what was saved before. */
 export function writeSection(key: SectionKey, value: unknown) {
   db()
     .prepare(
       `INSERT INTO content (key, value, updated_at) VALUES (?, ?, ?)
        ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
     )
-    .run(key, JSON.stringify(value), Date.now());
+    .run(key, JSON.stringify(Array.isArray(value) ? value : { ...readContent()[key], ...(value as object) }), Date.now());
 }
 
 export function readUpdateTimes(): Partial<Record<SectionKey, number>> {

@@ -7,7 +7,7 @@ import { getContent } from "@/lib/content/store";
 export async function WhyUs() {
   const { text, reasons } = await getContent();
   return (
-    <section className="pt-16 text-center xl:pt-[98px]">
+    <section id="why" className="pt-16 text-center xl:pt-[98px]">
       <div className="frame">
         <SectionBadge>{text.whyBadge}</SectionBadge>
         <Heading className="mt-[18px] text-black/80 xl:mt-[27px]">

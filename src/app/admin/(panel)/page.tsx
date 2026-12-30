@@ -1,48 +1,50 @@
-import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
+import { LeadTable } from "@/components/admin/lead-table";
 import { PageTitle } from "@/components/admin/page-title";
 import { requireAdmin } from "@/lib/auth/session";
+import { listPosts } from "@/lib/blog/store";
 import { defaultContent, type Content, type SectionKey } from "@/lib/content/defaults";
-import { sections } from "@/lib/content/schema";
 import { readContent, readUpdateTimes } from "@/lib/content/store";
+import { readGoogleSettings } from "@/lib/google-reviews";
+import { countLeads, listLeads } from "@/lib/leads/store";
 
 // Every admin page checks the sign-in first and may redirect, so it can't render instantly.
 export const instant = false;
 
-const formatDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
-
-/** Placeholder content that should be replaced before the site goes live. */
-function findPlaceholders({ links, nav }: Content, updated: Partial<Record<SectionKey, number>>) {
-  const defaults = defaultContent.links;
-  const todo: { section: SectionKey; text: string }[] = [];
-  if (links.consultation === defaults.consultation) todo.push({ section: "links", text: "Add your WhatsApp link for Book a Consultation" });
-  if (links.contact === defaults.contact) todo.push({ section: "links", text: "Add a phone, email or page for Contact Us" });
-  if (nav.some((item) => item.label === "Blog" && item.href === "#team")) todo.push({ section: "nav", text: "Point Blog to a real page, or remove it" });
-  if (nav.some((item) => item.label === "Construction Calculator" && item.href === "#packages"))
-    todo.push({ section: "nav", text: "Point Construction Calculator to a real page, or remove it" });
-  if (!updated.projects) todo.push({ section: "projects", text: "Replace the sample projects" });
-  if (!updated.reviews && !process.env.GOOGLE_PLACES_API_KEY) todo.push({ section: "reviews", text: "Replace the sample reviews with real ones" });
-  if (!updated.faqs) todo.push({ section: "faqs", text: "Check the drafted FAQ answers" });
-  return todo;
+/** Things to finish before the site goes live. */
+function findTodos(content: Content, updated: Partial<Record<SectionKey, number>>) {
+  const { business, seo, nav } = content;
+  const { live, apiKey } = readGoogleSettings();
+  const hasPosts = listPosts().some((post) => post.status === "published");
+  return [
+    !(business.phone || business.whatsapp || business.email) && { href: "settings/business", text: "Add your phone, WhatsApp or email" },
+    !seo.siteUrl && { href: "seo/general", text: "Add your website address, so Google gets a sitemap" },
+    !updated.projects && { href: "pages/home/projects", text: "Replace the sample projects" },
+    !(live && apiKey) && JSON.stringify(content.reviews) === JSON.stringify(defaultContent.reviews) && { href: "google-reviews", text: "Connect Google reviews, or replace the sample reviews with real ones" },
+    !updated.faqs && { href: "pages/home/faq", text: "Check the drafted FAQ answers" },
+    !hasPosts && nav.some((item) => item.href === "/blog") && { href: "blogs", text: "Publish your first blog post, or remove Blog from the menu" },
+  ].filter((item) => typeof item === "object");
 }
 
-async function Overview() {
+export default async function DashboardPage() {
   await requireAdmin();
-  const content = readContent();
-  const updated = readUpdateTimes();
-  const todo = findPlaceholders(content, updated);
+  const todos = findTodos(readContent(), readUpdateTimes());
+  const waiting = countLeads({ status: "new" });
+  const leads = listLeads({}, 6);
 
   return (
     <>
-      <PageTitle title="Overview" text="Choose a section to edit. Saved changes show on the website straight away." />
-      {todo.length > 0 && (
+      <PageTitle
+        title="Dashboard"
+        text={waiting === 0 ? "No new leads are waiting." : waiting === 1 ? "1 new lead is waiting for a reply." : `${waiting} new leads are waiting for a reply.`}
+      />
+      {todos.length > 0 && (
         <section className="mb-8 rounded-xl border border-cream-border bg-cream p-5">
           <h2 className="font-heading text-[17px] font-semibold text-navy">Before you go live</h2>
           <ul className="mt-2">
-            {todo.map((item) => (
+            {todos.map((item) => (
               <li key={item.text}>
-                <Link href={`/admin/${item.section}`} className="flex min-h-10 items-center gap-2 text-[15px] text-ink hover:underline">
+                <Link href={`/admin/${item.href}`} className="flex min-h-10 items-center gap-2 text-[15px] text-ink hover:underline">
                   <span aria-hidden className="size-2 shrink-0 rounded-full bg-amber-dot" />
                   {item.text}
                 </Link>
@@ -51,36 +53,17 @@ async function Overview() {
           </ul>
         </section>
       )}
-      <ul className="divide-y divide-black/10 rounded-xl border border-black/10 bg-white">
-        {sections.map((section) => {
-          const value = content[section.key];
-          const time = updated[section.key];
-          return (
-            <li key={section.key}>
-              <Link href={`/admin/${section.key}`} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-black/[0.03]">
-                <span className="min-w-0 grow">
-                  <span className="block text-[15px] font-medium text-ink">
-                    {section.title}
-                    {Array.isArray(value) && <span className="font-normal text-slate-light"> ({value.length})</span>}
-                  </span>
-                  <span className="block text-[13px] text-slate-light">
-                    {time ? `Edited ${formatDate.format(time)}` : "Original content"}
-                  </span>
-                </span>
-                <ChevronRight aria-hidden className="size-4 text-slate" />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <section>
+        <div className="mb-4 flex items-baseline justify-between gap-4">
+          <h2 className="font-heading text-[18px] font-semibold text-navy">Latest leads</h2>
+          {leads.length > 0 && <Link href="/admin/leads" className="text-[14px] text-slate underline underline-offset-2">See all</Link>}
+        </div>
+        {leads.length ? (
+          <LeadTable leads={leads} />
+        ) : (
+          <p className="rounded-xl border border-black/10 bg-white p-6 text-[15px] text-slate">Enquiries from your website will appear here.</p>
+        )}
+      </section>
     </>
-  );
-}
-
-export default function OverviewPage() {
-  return (
-    <Suspense fallback={<p className="text-slate">Loading…</p>}>
-      <Overview />
-    </Suspense>
   );
 }

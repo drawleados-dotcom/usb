@@ -6,7 +6,7 @@ import { getContent } from "@/lib/content/store";
 export async function Faq() {
   const { text, faqs } = await getContent();
   return (
-    <section id="faq" className="frame pt-16 pb-24 xl:pt-[164px] xl:pb-60">
+    <section id="faq" className="frame pt-16 pb-16 xl:pt-[164px] xl:pb-28">
       <Heading className="text-center text-[clamp(28px,3.34vw,48px)] leading-[1.208] font-medium tracking-[0.006em]">
         <Lines text={text.faqTitle} />
       </Heading>

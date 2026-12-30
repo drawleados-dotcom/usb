@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { changePassword, login, setup, type FormState } from "@/lib/auth/actions";
+import { changeEmail, changePassword, login, setup, type FormState } from "@/lib/auth/actions";
 import { Input, Notice, primaryButton } from "./form";
 
 const initial: FormState = {};
@@ -47,6 +47,21 @@ export function SetupForm({ needsKey }: { needsKey: boolean }) {
       <NewPassword />
       <button disabled={pending} className={primaryButton}>
         {pending ? "Creating account…" : "Create account"}
+      </button>
+    </form>
+  );
+}
+
+export function EmailForm({ email }: { email: string }) {
+  const [state, action, pending] = useActionState(changeEmail, initial);
+  return (
+    <form action={action} className="grid max-w-md gap-5">
+      {state.error && <Notice tone="error">{state.error}</Notice>}
+      {state.success && <Notice tone="success">{state.success}</Notice>}
+      <Input id="new-email" name="email" type="email" label="Email" autoComplete="username" defaultValue={state.email ?? email} required />
+      <Input id="email-current" name="current" type="password" label="Current password" autoComplete="current-password" required />
+      <button disabled={pending} className={`${primaryButton} justify-self-start`}>
+        {pending ? "Changing…" : "Change email"}
       </button>
     </form>
   );

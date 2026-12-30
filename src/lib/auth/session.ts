@@ -54,6 +54,8 @@ export async function endSession() {
   jar.delete(SESSION_COOKIE);
 }
 
+export const SIGNED_OUT = "You've been signed out. Sign in again in another tab, then retry.";
+
 /** The signed-in admin, or null. */
 export const getAdmin = cache(async () => {
   await io(); // never read sessions while prerendering

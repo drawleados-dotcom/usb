@@ -52,7 +52,7 @@ function Card({ review, copy }: { review: GoogleReview; copy: boolean }) {
   );
 }
 
-export function GoogleReviews({ fallbackUrl }: { fallbackUrl: string }) {
+export function GoogleReviews({ fallbackUrl, button }: { fallbackUrl: string; button: string }) {
   const root = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<Data | null>(null);
   const [failed, setFailed] = useState(false);
@@ -91,7 +91,7 @@ export function GoogleReviews({ fallbackUrl }: { fallbackUrl: string }) {
           rel="noopener noreferrer"
           className="inline-flex h-11 items-center rounded-full border border-black/15 bg-white px-5 text-[15px] font-medium text-ink transition hover:bg-black/5"
         >
-          Read all reviews on Google
+          {button}
         </a>
       </div>
       {!failed && (

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { ContentLink } from "@/components/shared/content-link";
 import type { Content } from "@/lib/content/defaults";
+import { pageHref } from "@/lib/content/page-href";
 import { cn } from "@/lib/utils";
 
 /** Left gaps between nav items, measured on the 1440px design. */
@@ -13,21 +14,20 @@ const regular = "ml-[clamp(26px,calc(26px+(100vw-1280px)*0.082),39px)]";
 const loose = "ml-[clamp(38px,calc(38px+(100vw-1280px)*0.094),53px)]";
 const gaps = [wide, regular, regular, loose, loose, loose, regular, regular];
 
-type SiteHeaderProps = { nav: Content["nav"]; contact: string; path?: string };
+type SiteHeaderProps = { header: Content["header"]; nav: Content["nav"]; contact: string; path: string };
 
-export function SiteHeader({ nav, contact, path = "/" }: SiteHeaderProps) {
+export function SiteHeader({ header, nav, contact, path }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const isHome = path === "/";
-  /** Section links like #packages live on the homepage. */
-  const resolve = (href: string) => (!isHome && href.startsWith("#") ? `/${href}` : href);
+  const resolve = (href: string) => pageHref(href, path);
   const isCurrent = (href: string, index: number) => (isHome ? index === 0 : href === path);
 
   return (
     <header className="sticky top-0 z-50 bg-white shadow-[0_2px_6px_rgba(0,0,0,0.2)]">
       <div className="mx-auto flex h-[63px] max-w-[1440px] items-center px-5 xl:pr-[clamp(40px,calc(40px+(100vw-1280px)*0.32),91px)] xl:pl-[62px]">
         <a href={resolve("#home")} onClick={close} className="shrink-0">
-          <Image src="/images/logo.png" alt="Urban Space Builders" width={57} height={40} loading="eager" />
+          <Image src={header.logo} alt={header.logoAlt} width={57} height={40} loading="eager" className="h-10 w-auto max-w-[140px] object-contain" />
         </a>
 
         <nav aria-label="Main" className="hidden items-center xl:flex">
@@ -52,7 +52,7 @@ export function SiteHeader({ nav, contact, path = "/" }: SiteHeaderProps) {
           onClick={close}
           className="ml-auto flex h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-brand px-[26px] text-[14px] font-medium transition hover:brightness-95"
         >
-          Contact US
+          {header.button}
         </ContentLink>
         <button
           type="button"

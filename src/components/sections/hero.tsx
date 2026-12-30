@@ -13,8 +13,8 @@ export async function Hero() {
     <section id="home" className="relative lg:-mt-[63px] lg:h-[max(560px,47.36vw)] xl:h-[max(682px,47.36vw)]">
       <div className="relative h-[300px] md:h-[420px] lg:absolute lg:inset-0 lg:h-auto">
         <Image
-          src="/images/hero.jpg"
-          alt="Modern three-storey home at sunset"
+          src={text.heroImage}
+          alt={text.heroImageAlt}
           fill
           preload
           sizes="(min-width: 1024px) 100vw, 1200px"
@@ -40,10 +40,10 @@ export async function Hero() {
         </ul>
         <div className="mt-8 flex flex-wrap gap-3 sm:gap-[23px] xl:mt-12">
           <Button asChild variant="hero" size="md">
-            <ContentLink href={links.consultation}>Book a Consultation</ContentLink>
+            <ContentLink href={links.consultation}>{text.heroButton}</ContentLink>
           </Button>
           <Button asChild variant="light" size="md" className="px-[52px] max-lg:border max-lg:border-black/10">
-            <ContentLink href={links.knowMore}>Know More</ContentLink>
+            <ContentLink href={links.knowMore}>{text.heroButton2}</ContentLink>
           </Button>
         </div>
       </div>

@@ -9,7 +9,7 @@ import { projectStatuses, type Content } from "@/lib/content/defaults";
 import { getContent } from "@/lib/content/store";
 import { ProjectTabs } from "./project-tabs";
 
-function ProjectCard({ project, href }: { project: Content["projects"][number]; href: string }) {
+function ProjectCard({ project, href, button }: { project: Content["projects"][number]; href: string; button: string }) {
   return (
     <article className="flex w-(--card) shrink-0 snap-start flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_2px_4px_rgba(0,0,0,0.12)]">
       <div className="relative aspect-[410/516] pin:aspect-auto pin:min-h-0 pin:flex-1">
@@ -23,7 +23,7 @@ function ProjectCard({ project, href }: { project: Content["projects"][number]; 
           <li className="rounded-full bg-[#f5f5f5] px-[9px]">{project.buildUp}</li>
         </ul>
         <ContentLink href={href} className="group mt-[15px] inline-flex items-center gap-[10px] text-[14px] leading-[22px] font-medium uppercase">
-          View Project
+          {button}
           <span className="flex size-[22px] items-center justify-center rounded-full bg-graphite text-white transition-transform group-hover:translate-x-0.5">
             <ArrowRight className="size-[14px]" />
           </span>
@@ -55,11 +55,11 @@ export async function Projects() {
           value: tab.value,
           label: tab.label,
           count: tab.projects.length,
-          cards: tab.projects.map((item, i) => <ProjectCard key={i} project={item} href={item.link || links.projects} />),
+          cards: tab.projects.map((item, i) => <ProjectCard key={i} project={item} href={item.link || links.projects} button={text.projectsCardButton} />),
         }))}
       />
       <Button asChild className="mt-[17px]">
-        <ContentLink href={links.projects}>View Project</ContentLink>
+        <ContentLink href={links.projects}>{text.projectsButton}</ContentLink>
       </Button>
     </section>
   );

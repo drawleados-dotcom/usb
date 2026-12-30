@@ -41,7 +41,7 @@ export async function Team() {
         ))}
       </div>
       <Button asChild size="lg" className="mt-10 px-[30px] xl:mt-14">
-        <ContentLink href={links.teamMoments}>See More Team Moments</ContentLink>
+        <ContentLink href={links.teamMoments}>{text.teamButton}</ContentLink>
       </Button>
     </section>
   );

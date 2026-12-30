@@ -7,10 +7,10 @@ import { getContent } from "@/lib/content/store";
 export async function LeadingCompany() {
   const { text, companyPoints, links } = await getContent();
   return (
-    <section className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-9 md:grid-cols-[2fr_3fr] md:px-14 xl:grid-cols-[479px_1fr] xl:items-start xl:gap-5 xl:pr-[100px] xl:pb-0 xl:pl-[98px]">
+    <section id="company" className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-9 md:grid-cols-[2fr_3fr] md:px-14 xl:grid-cols-[479px_1fr] xl:items-start xl:gap-5 xl:pr-[100px] xl:pb-0 xl:pl-[98px]">
       <Image
-        src="/images/engineer.png"
-        alt="Site engineer in a yellow helmet reading building plans"
+        src={text.companyImage}
+        alt={text.companyImageAlt}
         width={479}
         height={561}
         className="mx-auto h-auto w-full max-w-[360px] md:max-w-[479px]"
@@ -37,7 +37,7 @@ export async function LeadingCompany() {
             </li>
           ))}
         </ul>
-        <WhatsAppButton href={links.consultation} className="mt-[26px] h-[39px] px-[11px] pr-4">Book A Consultation</WhatsAppButton>
+        <WhatsAppButton href={links.consultation} className="mt-[26px] h-[39px] px-[11px] pr-4">{text.companyButton}</WhatsAppButton>
       </div>
     </section>
   );

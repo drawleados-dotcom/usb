@@ -2,11 +2,11 @@
 
 import { ImageUp, Star } from "lucide-react";
 import Image from "next/image";
-import { useRef, useState } from "react";
-import { uploadImage } from "@/lib/content/actions";
-import type { Field } from "@/lib/content/schema";
+import { Fragment, useState } from "react";
+import type { Field, FieldErrors, Item } from "@/lib/content/schema";
 import { cn } from "@/lib/utils";
 import { inputClass, secondaryButton } from "./form";
+import { MediaPicker } from "./media-picker";
 
 type ControlProps = {
   id: string;
@@ -17,60 +17,23 @@ type ControlProps = {
   onChange: (value: string | number) => void;
 };
 
-function ImageControl({ id, value, describedBy, invalid, onChange }: ControlProps) {
-  const input = useRef<HTMLInputElement>(null);
-  const [status, setStatus] = useState<{ busy?: boolean; error?: string }>({});
-
-  async function upload(file: File) {
-    if (file.size > 8 * 1024 * 1024) return setStatus({ error: "Photos can be up to 8 MB." });
-    setStatus({ busy: true });
-    const form = new FormData();
-    form.set("file", file);
-    try {
-      const result = await uploadImage(form);
-      setStatus({ error: result.error });
-      if (result.src) onChange(result.src);
-    } catch {
-      setStatus({ error: "The upload didn't finish. Check your connection and try again." });
-    }
-  }
-
+function ImageControl({ id, field, value, describedBy, invalid, onChange }: ControlProps) {
+  const [picking, setPicking] = useState(false);
   return (
     <div className="flex flex-wrap items-center gap-4">
       <div className={cn("relative h-24 w-32 overflow-hidden rounded-lg border bg-black/5", invalid ? "border-play" : "border-black/10")}>
         {value && <Image src={String(value)} alt="" fill sizes="128px" className="object-contain" />}
       </div>
-      <div>
-        <input
-          ref={input}
-          id={id}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="sr-only"
-          tabIndex={-1}
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = "";
-            if (file) upload(file);
-          }}
-        />
-        <button
-          type="button"
-          disabled={status.busy}
-          aria-describedby={describedBy}
-          onClick={() => input.current?.click()}
-          className={secondaryButton}
-        >
-          <ImageUp className="size-4" />
-          {status.busy ? "Uploading…" : value ? "Replace" : "Upload"}
+      <button id={id} type="button" aria-describedby={describedBy} onClick={() => setPicking(true)} className={secondaryButton}>
+        <ImageUp className="size-4" />
+        {value ? "Replace" : "Choose photo"}
+      </button>
+      {field.optional && value && (
+        <button type="button" onClick={() => onChange("")} className="h-11 px-2 text-[15px] text-slate hover:underline">
+          Remove
         </button>
-        <p className="mt-2 text-[13px] text-slate-light">JPG, PNG or WebP, up to 8 MB</p>
-        {status.error && (
-          <p role="alert" className="mt-1 text-[13px] text-red-700">
-            {status.error}
-          </p>
-        )}
-      </div>
+      )}
+      <MediaPicker open={picking} onClose={() => setPicking(false)} onPick={onChange} />
     </div>
   );
 }
@@ -143,6 +106,38 @@ export function FieldRow({ error, ...props }: Omit<ControlProps, "describedBy" |
           {note}
         </p>
       )}
+    </div>
+  );
+}
+
+type FieldGridProps = {
+  idPrefix: string;
+  fields: Field[];
+  data: Item;
+  errors: FieldErrors;
+  onChange: (name: string, value: string | number) => void;
+};
+
+/** Fields in two columns, with a title wherever a new block starts. */
+export function FieldGrid({ idPrefix, fields, data, errors, onChange }: FieldGridProps) {
+  return (
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      {fields.map((field) => (
+        <Fragment key={field.name}>
+          {field.heading && (
+            <h3 className="border-t border-black/10 pt-6 font-heading text-[17px] font-semibold text-navy first:border-0 first:pt-0 md:col-span-2">
+              {field.heading}
+            </h3>
+          )}
+          <FieldRow
+            id={`${idPrefix}-${field.name}`}
+            field={field}
+            value={data[field.name] ?? ""}
+            error={errors[field.name]}
+            onChange={(value) => onChange(field.name, value)}
+          />
+        </Fragment>
+      ))}
     </div>
   );
 }

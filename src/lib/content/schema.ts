@@ -1,5 +1,6 @@
 import { LOAN_RATE, LOAN_YEARS } from "@/lib/calculator/engine";
-import { addonUnits, projectStatuses, type SectionKey } from "./defaults";
+import { addonUnits, formFieldTypes, projectStatuses, type SectionKey } from "./defaults";
+import { IMAGE, LINK } from "./patterns";
 
 export type Field = {
   name: string;
@@ -15,6 +16,8 @@ export type Field = {
   /** Allows a number like 8.5. */
   decimals?: boolean;
   optional?: boolean;
+  /** Accepts only a full https:// address. */
+  absolute?: boolean;
   options?: { value: string; label: string }[];
 };
 
@@ -22,7 +25,6 @@ export type Section = {
   key: SectionKey;
   title: string;
   description: string;
-  group: string;
   fields: Field[];
   /** Present when the section is a list of items. */
   list?: {
@@ -32,27 +34,29 @@ export type Section = {
     max: number;
     /** This number field must add up to 100. */
     percentField?: string;
+    /** Checks the fields of a form that visitors fill in. */
+    leadForm?: boolean;
   };
 };
 
 export type FieldErrors = Record<string, string>;
 export type Item = Record<string, string | number>;
 
-const text = (name: string, label: string, extra: Partial<Field> = {}): Field => ({
+export const text = (name: string, label: string, extra: Partial<Field> = {}): Field => ({
   name,
   label,
   type: "text",
   max: 120,
   ...extra,
 });
-const area = (name: string, label: string, extra: Partial<Field> = {}): Field => ({
+export const area = (name: string, label: string, extra: Partial<Field> = {}): Field => ({
   name,
   label,
   type: "textarea",
   max: 800,
   ...extra,
 });
-const number = (name: string, label: string, min: number, max: number, extra: Partial<Field> = {}): Field => ({
+export const number = (name: string, label: string, min: number, max: number, extra: Partial<Field> = {}): Field => ({
   name,
   label,
   type: "number",
@@ -60,25 +64,29 @@ const number = (name: string, label: string, min: number, max: number, extra: Pa
   max,
   ...extra,
 });
-const image = (extra: Partial<Field> = {}): Field => ({ name: "image", label: "Photo", type: "image", ...extra });
-const link = (name: string, label: string, extra: Partial<Field> = {}): Field => ({
+export const image = (extra: Partial<Field> = {}): Field => ({ name: "image", label: "Photo", type: "image", ...extra });
+export const link = (name: string, label: string, extra: Partial<Field> = {}): Field => ({
   name,
   label,
   type: "link",
   max: 500,
   ...extra,
 });
-const alt = text("alt", "Photo description", { help: "Read aloud to visitors who can't see the photo.", max: 160 });
-const title = (name: string, label = "Heading") =>
+export const alt = text("alt", "Photo description", { help: "Read aloud to visitors who can't see the photo.", max: 160 });
+export const title = (name: string, label = "Heading") =>
   area(name, label, { max: 200, help: "Press Enter where the line should break on desktop." });
-const fixed = (item: string, titleField: string, count: number) => ({ item, titleField, min: count, max: count });
+export const fixed = (item: string, titleField: string, count: number) => ({ item, titleField, min: count, max: count });
+
+export const yesNo = [
+  { value: "yes", label: "Yes" },
+  { value: "no", label: "No" },
+];
 
 export const sections: Section[] = [
   {
     key: "projects",
     title: "Projects",
     description: "Homes shown in the Delivered, Under Construction and Coming Soon tabs. A tab with no projects is hidden.",
-    group: "Showcase",
     list: { item: "project", titleField: "name", min: 1, max: 60 },
     fields: [
       text("name", "Name"),
@@ -94,7 +102,6 @@ export const sections: Section[] = [
     key: "stories",
     title: "YouTube videos",
     description: "Video cards under the YouTube channel banner.",
-    group: "Showcase",
     list: { item: "video", titleField: "title", min: 1, max: 24 },
     fields: [
       text("title", "Video title", { help: "Shown on one line. Long titles end with “…”." }),
@@ -106,7 +113,6 @@ export const sections: Section[] = [
     key: "reviews",
     title: "Reviews",
     description: "Shown only while live Google reviews are not connected.",
-    group: "Showcase",
     list: { item: "review", titleField: "name", min: 1, max: 24 },
     fields: [
       text("name", "Name", { max: 60 }),
@@ -120,7 +126,6 @@ export const sections: Section[] = [
     key: "interiors",
     title: "Interior photos",
     description: "The four photos in the interiors section. The first is the wide one, the last is the tall one.",
-    group: "Showcase",
     list: fixed("photo", "alt", 4),
     fields: [image(), alt],
   },
@@ -128,59 +133,13 @@ export const sections: Section[] = [
     key: "team",
     title: "Team photos",
     description: "The seven photos in the team gallery, in display order.",
-    group: "Showcase",
     list: fixed("photo", "alt", 7),
     fields: [image(), alt],
-  },
-  {
-    key: "text",
-    title: "Page text",
-    description: "Headings and paragraphs in every section of the homepage.",
-    group: "Content",
-    fields: [
-      text("heroBadge", "Badge", { heading: "Hero" }),
-      title("heroTitle"),
-      text("aboutBadge", "Badge", { heading: "About" }),
-      title("aboutTitle"),
-      area("aboutText", "Paragraph"),
-      text("residentialTitleBold", "Heading, bold part", { heading: "Residential construction" }),
-      title("residentialTitle", "Heading, rest"),
-      area("residentialText", "Paragraph"),
-      text("projectsBadge", "Badge", { heading: "Projects" }),
-      title("projectsTitle"),
-      area("projectsText", "Paragraph"),
-      text("appBadge", "Badge", { heading: "My Home app" }),
-      title("appTitle"),
-      text("appHighlight", "Heading, yellow part"),
-      area("appText", "Paragraph"),
-      text("companyLabel", "Label", { heading: "Leading company" }),
-      title("companyTitle"),
-      area("companyText", "Paragraph"),
-      text("interiorsBadge", "Badge", { heading: "Interiors" }),
-      title("interiorsTitle"),
-      area("interiorsText", "Paragraph"),
-      text("whyBadge", "Badge", { heading: "Why choose us" }),
-      title("whyTitle"),
-      area("whyText", "Paragraph"),
-      text("careersBadge", "Badge", { heading: "Careers" }),
-      title("careersTitle"),
-      area("careersText", "Paragraph"),
-      text("careersButton", "Button", { max: 40 }),
-      text("teamBadge", "Badge", { heading: "Team" }),
-      title("teamTitle"),
-      area("teamText", "Paragraph"),
-      text("packagesBadge", "Badge", { heading: "Packages" }),
-      title("packagesTitle"),
-      text("reviewsBadge", "Badge", { heading: "Reviews" }),
-      title("reviewsTitle"),
-      title("faqTitle", "FAQ heading"),
-    ],
   },
   {
     key: "heroPoints",
     title: "Hero points",
     description: "The three ticked points under the main heading.",
-    group: "Content",
     list: fixed("point", "line1", 3),
     fields: [text("line1", "First line", { max: 30 }), text("line2", "Second line", { max: 30 })],
   },
@@ -188,7 +147,6 @@ export const sections: Section[] = [
     key: "projectStats",
     title: "Project numbers",
     description: "The three large numbers below the hero.",
-    group: "Content",
     list: fixed("number", "label", 3),
     fields: [text("value", "Number", { max: 12 }), text("label", "Label", { max: 40 })],
   },
@@ -196,35 +154,20 @@ export const sections: Section[] = [
     key: "companyStats",
     title: "Company numbers",
     description: "The four numbers in the residential construction section.",
-    group: "Content",
     list: fixed("number", "label", 4),
     fields: [text("value", "Number", { max: 12 }), text("label", "Label", { max: 30 })],
-  },
-  {
-    key: "channel",
-    title: "YouTube channel",
-    description: "The channel banner above the customer stories.",
-    group: "Content",
-    fields: [
-      text("name", "Channel name", { max: 60 }),
-      text("subscribers", "Subscribers", { max: 12 }),
-      text("stories", "Project stories", { max: 12 }),
-      text("views", "Views", { max: 12 }),
-    ],
   },
   {
     key: "appFeatures",
     title: "App features",
     description: "The four cards beside the phone.",
-    group: "Content",
     list: fixed("feature", "title", 4),
-    fields: [text("title", "Title", { max: 28 }), text("text", "Description", { max: 45 })],
+    fields: [text("title", "Title", { max: 28 }), text("text", "Description", { max: 45 }), image({ label: "Icon" })],
   },
   {
     key: "companyPoints",
     title: "Company points",
     description: "The three small icons in the leading company section.",
-    group: "Content",
     list: fixed("point", "line1", 3),
     fields: [
       text("line1", "First line", { max: 24 }),
@@ -236,7 +179,6 @@ export const sections: Section[] = [
     key: "reasons",
     title: "Why choose us",
     description: "The four photo cards. Text sits on the bottom of the photo, so choose one that is dark there.",
-    group: "Content",
     list: fixed("card", "accent", 4),
     fields: [
       text("accent", "Title, yellow part", { max: 20 }),
@@ -249,7 +191,6 @@ export const sections: Section[] = [
     key: "careerPerks",
     title: "Career benefits",
     description: "The ticked list in the careers section.",
-    group: "Content",
     list: { item: "benefit", titleField: "text", min: 1, max: 10 },
     fields: [text("text", "Benefit", { max: 60 })],
   },
@@ -257,7 +198,6 @@ export const sections: Section[] = [
     key: "faqs",
     title: "FAQs",
     description: "Questions at the bottom of the page. The first one starts open.",
-    group: "Content",
     list: { item: "question", titleField: "question", min: 1, max: 30 },
     fields: [text("question", "Question", { max: 160 }), area("answer", "Answer")],
   },
@@ -265,7 +205,6 @@ export const sections: Section[] = [
     key: "package",
     title: "Package price",
     description: "The yellow header of the pricing card.",
-    group: "Pricing",
     fields: [
       text("name", "Package name", { max: 24 }),
       text("label", "Label", { max: 40 }),
@@ -280,7 +219,6 @@ export const sections: Section[] = [
     key: "packageFeatures",
     title: "Package features",
     description: "What the package includes.",
-    group: "Pricing",
     list: { item: "feature", titleField: "title", min: 1, max: 20 },
     fields: [text("title", "Title", { max: 60 }), text("text", "Description")],
   },
@@ -288,7 +226,6 @@ export const sections: Section[] = [
     key: "calculatorPackages",
     title: "Calculator packages",
     description: "Packages and rates in the construction calculator.",
-    group: "Calculator",
     list: { item: "package", titleField: "name", min: 1, max: 8 },
     fields: [
       text("name", "Name", { max: 20 }),
@@ -301,7 +238,6 @@ export const sections: Section[] = [
     key: "calculatorAddons",
     title: "Calculator extras",
     description: "Optional extras visitors can add to their estimate.",
-    group: "Calculator",
     list: { item: "extra", titleField: "name", min: 1, max: 30 },
     fields: [
       text("name", "Name", { max: 50 }),
@@ -314,7 +250,6 @@ export const sections: Section[] = [
     key: "calculatorPhases",
     title: "Calculator phases",
     description: "How the construction cost is split. The shares must add up to 100%.",
-    group: "Calculator",
     list: { item: "phase", titleField: "name", min: 1, max: 20, percentField: "percent" },
     fields: [text("name", "Name", { max: 50 }), number("percent", "Share (%)", 0, 100, { decimals: true })],
   },
@@ -322,7 +257,6 @@ export const sections: Section[] = [
     key: "calculator",
     title: "Calculator settings",
     description: "Text, timeline and loan settings for the construction calculator.",
-    group: "Calculator",
     fields: [
       text("badge", "Badge", { heading: "Page text" }),
       title("title"),
@@ -338,37 +272,44 @@ export const sections: Section[] = [
     ],
   },
   {
-    key: "links",
-    title: "Buttons and links",
-    description:
-      "Where each button goes. Use a full address (https://…), a phone (tel:…), an email (mailto:…) or a section such as #projects.",
-    group: "Settings",
-    fields: [
-      link("consultation", "Book a Consultation", { help: "For WhatsApp, use https://wa.me/ and your number with country code." }),
-      link("contact", "Contact Us"),
-      link("youtube", "Subscribe (YouTube channel)"),
-      link("tour", "Videos without their own link"),
-      link("joinTeam", "Join Our Team"),
-      link("teamMoments", "See More Team Moments"),
-      link("interiors", "View Interior Works"),
-      link("projects", "View Project (default)"),
-      link("knowMore", "Know More"),
-    ],
-  },
-  {
     key: "nav",
     title: "Menu",
     description: "Links in the top menu. Up to eight fit on desktop.",
-    group: "Settings",
     list: { item: "link", titleField: "label", min: 1, max: 8 },
     fields: [text("label", "Label", { max: 26 }), link("href", "Link")],
   },
+  {
+    key: "footerLinks",
+    title: "Footer links",
+    description: "The list of pages in the footer.",
+    list: { item: "link", titleField: "label", min: 0, max: 12 },
+    fields: [text("label", "Label", { max: 40 }), link("href", "Link")],
+  },
+  {
+    key: "socials",
+    title: "Social links",
+    description: "Your social media pages.",
+    list: { item: "link", titleField: "label", min: 0, max: 8 },
+    fields: [text("label", "Name", { max: 30 }), link("href", "Link")],
+  },
+  ...(["contactFields", "popupFields"] as const).map(
+    (key): Section => ({
+      key,
+      title: "Fields",
+      description: "What visitors fill in.",
+      list: { item: "field", titleField: "label", min: 1, max: 10, leadForm: true },
+      fields: [
+        text("label", "Label", { max: 60 }),
+        { name: "type", label: "Type", type: "select", options: formFieldTypes },
+        { name: "required", label: "Must be filled in", type: "select", options: yesNo },
+        area("options", "Choices", { optional: true, max: 600, help: "For a drop-down list. Put each choice on its own line." }),
+      ],
+    }),
+  ),
 ];
 
 export const findSection = (key: string) => sections.find((section) => section.key === key);
 
-const LINK = /^(#[\w-]+|\/(?![/\\])\S*|https?:\/\/[^\s]+|mailto:[^\s]+|tel:\+?[\d\s()-]+)$/i;
-const IMAGE = /^\/(images\/[\w-]+\.(png|jpg|webp)|uploads\/[a-f0-9]{32}\.webp)$/;
 
 function checkField(field: Field, raw: unknown): { value: string | number; error?: string } {
   if (field.type === "rating") {
@@ -384,6 +325,7 @@ function checkField(field: Field, raw: unknown): { value: string | number; error
   const value = typeof raw === "string" ? raw.replace(/\r\n/g, "\n").trim() : "";
   if (!value) return field.optional ? { value } : { value, error: `${field.label} is required.` };
   if (field.max && value.length > field.max) return { value, error: `Keep this to ${field.max} characters or fewer.` };
+  if (field.absolute && !(/^https?:/i.test(value) && URL.canParse(value))) return { value, error: "Enter a full address that starts with https://." };
   if (field.type === "link" && !LINK.test(value))
     return { value, error: "Start with https://, tel:, mailto:, / or # (for example #projects)." };
   if (field.type === "image" && !IMAGE.test(value)) return { value, error: "Upload a photo." };
@@ -414,7 +356,15 @@ export function validateSection(section: Section, input: unknown) {
     return { value: [], errors };
   }
   const value = items.map((raw, i) => clean(raw, `${i}.`));
-  const { percentField } = section.list;
+  const { percentField, leadForm } = section.list;
+  if (leadForm && !Object.keys(errors).length) {
+    value.forEach((row, i) => {
+      if (value.findIndex((other) => other.label === row.label) < i) errors[`${i}.label`] = "Another field already has this label.";
+      if (row.type === "select" && !row.options) errors[`${i}.options`] = "Add at least one choice.";
+    });
+    if (!value.some((row) => (row.type === "phone" || row.type === "email") && row.required === "yes"))
+      errors._ = "Keep a phone number or email field that visitors must fill in, so you can reply.";
+  }
   if (percentField && !Object.keys(errors).length) {
     const total = value.reduce((sum, row) => sum + Number(row[percentField]), 0);
     if (Math.abs(total - 100) > 0.001) errors._ = `The shares add up to ${Number(total.toFixed(2))}%. Change them to total 100%.`;

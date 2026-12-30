@@ -32,8 +32,8 @@ export async function Careers() {
         </Button>
       </div>
       <Image
-        src="/images/careers.png"
-        alt="Photos of the Urban Space Builders team at work and at events"
+        src={text.careersImage}
+        alt={text.careersImageAlt}
         width={570}
         height={756}
         className="mx-auto h-auto w-full max-w-[570px]"

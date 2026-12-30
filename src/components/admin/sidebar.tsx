@@ -1,33 +1,34 @@
 "use client";
 
-import { ExternalLink, KeyRound, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import {
+  ExternalLink, FileText, FormInput, Images, Inbox, LayoutDashboard, LogOut, Menu, Newspaper, PanelTop, Search, Settings, Star, Waypoints, X,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { logout } from "@/lib/auth/actions";
-import { sections } from "@/lib/content/schema";
 import { cn } from "@/lib/utils";
 
-const groups = [...new Set(sections.map((section) => section.group))];
-const rowClass = "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[14px] transition";
+const items = [
+  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/leads", label: "Leads", icon: Inbox },
+  { href: "/admin/lead-sources", label: "Lead sources", icon: Waypoints },
+  { href: "/admin/pages", label: "Pages", icon: FileText },
+  { href: "/admin/media", label: "Media", icon: Images },
+  { href: "/admin/blogs", label: "Blogs", icon: Newspaper },
+  { href: "/admin/seo", label: "SEO", icon: Search },
+  { href: "/admin/forms", label: "Forms", icon: FormInput },
+  { href: "/admin/google-reviews", label: "Google reviews", icon: Star },
+  { href: "/admin/header-footer", label: "Header & footer", icon: PanelTop },
+  { href: "/admin/settings", label: "Settings", icon: Settings },
+];
 
-export function Sidebar({ email }: { email: string }) {
+const rowClass = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[15px] transition";
+
+export function Sidebar({ email, newLeads }: { email: string; newLeads: number }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-
-  const item = (href: string, label: string, icon?: React.ReactNode) => (
-    <Link
-      key={href}
-      href={href}
-      onClick={() => setOpen(false)}
-      aria-current={pathname === href ? "page" : undefined}
-      className={cn(rowClass, pathname === href ? "bg-brand font-semibold text-black" : "text-white/80 hover:bg-white/10")}
-    >
-      {icon}
-      {label}
-    </Link>
-  );
 
   return (
     <aside className="z-40 bg-[#1c1c1c] text-white max-lg:sticky max-lg:top-0 lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col">
@@ -55,23 +56,36 @@ export function Sidebar({ email }: { email: string }) {
           open ? "flex" : "hidden",
         )}
       >
-        {item("/admin", "Overview", <LayoutDashboard className="size-4" />)}
-        {groups.map((group) => (
-          <div key={group} className="mt-4">
-            <p className="px-3 pb-1 text-[12px] font-medium text-white/50">{group}</p>
-            {sections.filter((s) => s.group === group).map((s) => item(`/admin/${s.key}`, s.title))}
-          </div>
-        ))}
-        <div className="mt-4 border-t border-white/10 pt-4">
-          <p className="truncate px-3 pb-1 text-[12px] text-white/50">{email}</p>
-          {item("/admin/account", "Change password", <KeyRound className="size-4" />)}
+        {items.map(({ href, label, icon: Icon }) => {
+          const current = href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+          return (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setOpen(false)}
+              aria-current={current ? "page" : undefined}
+              className={cn(rowClass, current ? "bg-brand font-semibold text-black" : "text-white/80 hover:bg-white/10")}
+            >
+              <Icon aria-hidden className="size-[18px]" />
+              {label}
+              {href === "/admin/leads" && newLeads > 0 && (
+                <span className={cn("ml-auto rounded-full px-2 text-[13px] leading-6 font-semibold", current ? "bg-black text-white" : "bg-brand text-black")}>
+                  {newLeads}
+                  <span className="sr-only"> new</span>
+                </span>
+              )}
+            </Link>
+          );
+        })}
+        <div className="mt-4 border-t border-white/10 pt-4 lg:mt-auto">
+          <p className="truncate px-3 pb-1 text-[13px] text-white/60">{email}</p>
           <a href="/" target="_blank" className={cn(rowClass, "text-white/80 hover:bg-white/10")}>
-            <ExternalLink className="size-4" />
+            <ExternalLink aria-hidden className="size-[18px]" />
             View website
           </a>
           <form action={logout}>
             <button className={cn(rowClass, "text-white/80 hover:bg-white/10")}>
-              <LogOut className="size-4" />
+              <LogOut aria-hidden className="size-[18px]" />
               Sign out
             </button>
           </form>

@@ -1,7 +1,8 @@
-import { SiteHeader } from "@/components/layout/site-header";
+import { SiteShell } from "@/components/layout/site-shell";
 import { About } from "@/components/sections/about";
 import { Careers } from "@/components/sections/careers";
 import { ChennaiBanner } from "@/components/sections/chennai-banner";
+import { Contact } from "@/components/sections/contact";
 import { Faq } from "@/components/sections/faq";
 import { Hero } from "@/components/sections/hero";
 import { HomeApp } from "@/components/sections/home-app";
@@ -15,14 +16,16 @@ import { Reviews } from "@/components/sections/reviews";
 import { Stories } from "@/components/sections/stories";
 import { Team } from "@/components/sections/team";
 import { WhyUs } from "@/components/sections/why-us";
+import { pageMetadata } from "@/lib/content/metadata";
 import { getContent } from "@/lib/content/store";
 
-export default async function HomePage() {
-  const { nav, links } = await getContent();
+export async function generateMetadata() {
+  return pageMetadata({ ...(await getContent()).seoHome, path: "/" });
+}
 
+export default function HomePage() {
   return (
-    <>
-      <SiteHeader nav={nav} contact={links.contact} />
+    <SiteShell path="/">
       <main>
         <Hero />
         <ProjectStats />
@@ -40,7 +43,8 @@ export default async function HomePage() {
         <Packages />
         <Reviews />
         <Faq />
+        <Contact />
       </main>
-    </>
+    </SiteShell>
   );
 }

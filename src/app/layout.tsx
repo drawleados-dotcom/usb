@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Montserrat } from "next/font/google";
+import { getContent } from "@/lib/content/store";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -13,11 +14,10 @@ const inter = Inter({
   style: ["normal", "italic"],
 });
 
-export const metadata: Metadata = {
-  title: "Urban Space Builders | Premium Home Construction in Chennai",
-  description:
-    "Premium home construction simplified for Chennai's working professionals. 19+ years of trusted experience.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getContent();
+  return { title: seo.siteName, ...(seo.verification && { verification: { google: seo.verification } }) };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

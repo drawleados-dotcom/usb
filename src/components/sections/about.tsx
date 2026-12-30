@@ -11,8 +11,8 @@ export async function About() {
   return (
     <section id="about" className="relative pb-[56vw] text-center md:h-[max(620px,56.32vw)] md:pb-0 xl:h-[max(811px,56.32vw)]">
       <Image
-        src="/images/about-skyline.jpg"
-        alt="Watercolour sketch of a street of modern Chennai homes"
+        src={text.aboutImage}
+        alt={text.aboutImageAlt}
         fill
         sizes="100vw"
         className="object-contain object-bottom md:object-cover"
@@ -26,7 +26,7 @@ export async function About() {
           <Lines text={text.aboutText} />
         </p>
         <Button asChild className="mt-[29px]">
-          <ContentLink href={links.projects}>View Project</ContentLink>
+          <ContentLink href={links.projects}>{text.aboutButton}</ContentLink>
         </Button>
       </div>
     </section>

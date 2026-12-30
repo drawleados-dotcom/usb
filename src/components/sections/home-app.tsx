@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 export async function HomeApp() {
   const { text, appFeatures } = await getContent();
   return (
-    <section aria-labelledby="app-title" className="relative overflow-hidden xl:h-[812px]">
-      <Image src="/images/app-bg.jpg" alt="" fill sizes="100vw" className="object-cover" />
+    <section id="app" aria-labelledby="app-title" className="relative overflow-hidden xl:h-[812px]">
+      <Image src={text.appBackground} alt="" fill sizes="100vw" className="object-cover" />
       <div className="relative mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-14 md:grid-cols-2 md:px-14 xl:block xl:h-full xl:p-0">
         <div className="xl:absolute xl:top-[181px] xl:left-[3.96%] xl:w-[min(38.6vw,556px)]">
           <SectionBadge className="h-7 bg-[#ffe98f]">{text.appBadge}</SectionBadge>
@@ -24,8 +24,8 @@ export async function HomeApp() {
           </p>
         </div>
         <Image
-          src="/images/app-phone.png"
-          alt="Hand holding a phone showing the My Home app dashboard"
+          src={text.appImage}
+          alt={text.appImageAlt}
           width={446}
           height={658}
           className="mx-auto h-auto w-[300px] md:row-span-2 md:w-full md:max-w-[446px] xl:absolute xl:top-16 xl:left-[37%] xl:w-[min(31vw,446px)]"
@@ -33,7 +33,7 @@ export async function HomeApp() {
         <ul className="grid gap-[22px] xl:absolute xl:top-40 xl:right-[clamp(76px,calc(76px+(100vw-1280px)*0.4375),146px)] xl:w-[327px]">
           {appFeatures.map((feature, i) => (
             <li key={i} className="flex h-[63px] overflow-hidden rounded-lg bg-white">
-              <Image src={`/images/app-icon-${i + 1}.png`} alt="" width={68} height={63} className="h-full w-[68px] shrink-0" />
+              <Image src={feature.image} alt="" width={68} height={63} className="h-full w-[68px] shrink-0 object-cover" />
               <span className="flex flex-col justify-center gap-0.5 pl-[14px]">
                 <strong className={cn("leading-6 font-semibold tracking-[-0.02em]", i < 2 ? "text-[20px]" : "text-[18px]")}>{feature.title}</strong>
                 <span className="text-[12px] leading-5 tracking-[-0.02em] text-black/70">{feature.text}</span>

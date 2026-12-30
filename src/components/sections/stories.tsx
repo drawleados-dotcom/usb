@@ -7,15 +7,15 @@ import { getContent } from "@/lib/content/store";
 
 function ChannelCard({ channel, href }: { channel: Content["channel"]; href: string }) {
   const stats = [
-    { value: channel.subscribers, label: "Subscribers" },
-    { value: channel.stories, label: "Project stories" },
-    { value: channel.views, label: "Views" },
+    { value: channel.subscribers, label: channel.subscribersLabel },
+    { value: channel.stories, label: channel.storiesLabel },
+    { value: channel.views, label: channel.viewsLabel },
   ];
   return (
     <div className="grid items-center gap-7 rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_10px_30px_-12px_rgba(15,23,42,0.18)] sm:p-8 lg:grid-cols-[1fr_auto_auto] lg:gap-8 xl:gap-14 xl:px-10">
       <div className="flex items-center gap-5">
         <span className="relative flex size-20 shrink-0 items-center justify-center rounded-full border-[3px] border-brand bg-white">
-          <Image src="/images/logo.png" alt="" width={54} height={38} />
+          <Image src={channel.image} alt="" width={54} height={38} className="h-[38px] w-[54px] object-contain" />
           <span className="absolute -right-1 bottom-0 flex size-6 items-center justify-center rounded-full bg-youtube text-white ring-[3px] ring-white">
             <Play className="ml-px size-2.5 fill-current" />
           </span>
@@ -26,8 +26,8 @@ function ChannelCard({ channel, href }: { channel: Content["channel"]; href: str
         </h2>
       </div>
       <dl className="grid grid-cols-[repeat(3,auto)] divide-x max-lg:justify-between sm:max-lg:justify-start divide-black/10 max-lg:border-t max-lg:border-black/10 max-lg:pt-6">
-        {stats.map((stat) => (
-          <div key={stat.label} className="flex flex-col-reverse justify-end px-2 first:pl-0 last:pr-0 min-[380px]:px-4 sm:px-6 xl:px-7">
+        {stats.map((stat, i) => (
+          <div key={i} className="flex flex-col-reverse justify-end px-2 first:pl-0 last:pr-0 min-[380px]:px-4 sm:px-6 xl:px-7">
             <dt className="mt-1.5 text-[13px] leading-5 whitespace-nowrap text-slate sm:text-[14px]">{stat.label}</dt>
             <dd className="font-heading text-[24px] leading-none font-semibold tracking-[-0.02em] text-navy md:text-[30px]">{stat.value}</dd>
           </div>
@@ -38,7 +38,7 @@ function ChannelCard({ channel, href }: { channel: Content["channel"]; href: str
         className="flex h-12 items-center justify-center gap-3 rounded-full bg-youtube sm:justify-self-start px-7 text-[16px] font-semibold text-white transition hover:brightness-90"
       >
         <YouTubeIcon className="h-[15px] w-[22px]" />
-        Subscribe
+        {channel.button}
       </ContentLink>
     </div>
   );
@@ -69,7 +69,7 @@ function VideoCard({ video, href }: { video: Content["stories"][number]; href: s
 export async function Stories() {
   const { channel, stories, links } = await getContent();
   return (
-    <section aria-label="YouTube videos" className="frame pb-[53px]">
+    <section id="videos" aria-label="YouTube videos" className="frame pb-[53px]">
       <ChannelCard channel={channel} href={links.youtube} />
       <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:mt-8 xl:grid-cols-4">
         {stories.map((video, i) => (

@@ -40,9 +40,9 @@ export async function Interiors() {
       </div>
       <div className="mt-10 flex flex-wrap items-center justify-center gap-4 px-5 md:gap-7 xl:mt-[83px] xl:pl-[128px]">
         <Button asChild variant="muted" className="h-[45px] px-[19px]">
-          <ContentLink href={links.interiors}>View Interior Works</ContentLink>
+          <ContentLink href={links.interiors}>{text.interiorsButton}</ContentLink>
         </Button>
-        <WhatsAppButton href={links.consultation} className="h-12 gap-3 px-[19px]">Book a Consultation</WhatsAppButton>
+        <WhatsAppButton href={links.consultation} className="h-12 gap-3 px-[19px]">{text.interiorsButton2}</WhatsAppButton>
       </div>
     </section>
   );

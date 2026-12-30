@@ -1,54 +1,31 @@
 "use server";
 
-import { randomBytes } from "node:crypto";
-import fs from "node:fs/promises";
-import path from "node:path";
 import { updateTag } from "next/cache";
-import sharp from "sharp";
-import { getAdmin } from "@/lib/auth/session";
-import { dataDir } from "@/lib/db";
-import { findSection, validateSection, type FieldErrors } from "./schema";
+import { getAdmin, SIGNED_OUT } from "@/lib/auth/session";
+import { db } from "@/lib/db";
+import { findPanel } from "./panels";
+import { validateSection, type FieldErrors } from "./schema";
 import { CONTENT_TAG, writeSection } from "./store";
 
-const SIGNED_OUT = "You've been signed out. Sign in again in another tab, then retry.";
-const MAX_UPLOAD = 8 * 1024 * 1024;
-
-export async function saveSection(key: string, input: unknown): Promise<{ error?: string; errors?: FieldErrors }> {
+/** Saves every part of a screen, or none of them. `errors` has one entry for each part. */
+export async function savePanel(path: string, values: unknown[]): Promise<{ error?: string; errors?: FieldErrors[] }> {
   if (!(await getAdmin())) return { error: SIGNED_OUT };
-  const section = findSection(key);
-  if (!section) return { error: "Unknown section." };
+  const panel = findPanel(path);
+  if (!panel || !Array.isArray(values)) return { error: "Unknown section." };
 
-  const { value, errors } = validateSection(section, input);
-  if (Object.keys(errors).length) return { error: errors._ ?? "Fix the highlighted fields, then save again.", errors };
+  const results = panel.parts.map((part, i) => validateSection(part, values[i]));
+  const errors = results.map((result) => result.errors);
+  if (errors.some((part) => Object.keys(part).length))
+    return { error: errors.find((part) => part._)?._ ?? "Fix the highlighted fields, then save again.", errors };
 
-  writeSection(section.key, value);
+  db().exec("BEGIN IMMEDIATE");
+  try {
+    panel.parts.forEach((part, i) => writeSection(part.key, results[i].value));
+    db().exec("COMMIT");
+  } catch (error) {
+    db().exec("ROLLBACK");
+    throw error;
+  }
   updateTag(CONTENT_TAG);
   return {};
-}
-
-export async function uploadImage(form: FormData): Promise<{ error?: string; src?: string }> {
-  if (!(await getAdmin())) return { error: SIGNED_OUT };
-  const file = form.get("file");
-  if (!(file instanceof File) || !file.size) return { error: "Choose a photo." };
-  if (file.size > MAX_UPLOAD) return { error: "Photos can be up to 8 MB." };
-
-  try {
-    // Re-encoding proves it is an image and drops location data.
-    const image = sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 60_000_000 });
-    const { format } = await image.metadata();
-    if (!format || !["jpeg", "png", "webp"].includes(format)) return { error: "Use a JPG, PNG or WebP photo." };
-    const output = await image
-      .rotate()
-      .resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 85 })
-      .toBuffer();
-    const name = `${randomBytes(16).toString("hex")}.webp`;
-    const folder = path.join(dataDir, "uploads");
-    await fs.mkdir(folder, { recursive: true });
-    await fs.writeFile(path.join(folder, name), output);
-    return { src: `/uploads/${name}` };
-  } catch (error) {
-    console.error("Photo upload failed", error);
-    return { error: "This photo couldn't be read. Try another file." };
-  }
 }

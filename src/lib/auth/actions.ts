@@ -17,6 +17,8 @@ const read = (form: FormData, name: string) => {
   return typeof value === "string" ? value.slice(0, 200) : "";
 };
 
+const isEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value);
+
 const checkNewPassword = (password: string, repeat: string) => {
   if (password.length < MIN_PASSWORD) return `Use at least ${MIN_PASSWORD} characters for the password.`;
   if (password !== repeat) return "The two passwords don't match.";
@@ -26,7 +28,7 @@ const checkNewPassword = (password: string, repeat: string) => {
 export async function setup(_: FormState, form: FormData): Promise<FormState> {
   if (!canSetUp() || readAdmin()) redirect("/admin/login");
   const email = read(form, "email").trim().toLowerCase();
-  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Enter a valid email address.", email };
+  if (!isEmail(email)) return { error: "Enter a valid email address.", email };
   const password = read(form, "password");
   const error = checkNewPassword(password, read(form, "repeat"));
   if (error) return { error, email };
@@ -69,6 +71,16 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
 export async function logout() {
   await endSession();
   redirect("/admin/login");
+}
+
+export async function changeEmail(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const email = read(form, "email").trim().toLowerCase();
+  if (!isEmail(email)) return { error: "Enter a valid email address.", email };
+  const admin = readAdmin();
+  if (!admin || !(await verifyPassword(read(form, "current"), admin.password))) return { error: "Your current password is wrong.", email };
+  db().prepare("UPDATE admin SET email = ? WHERE id = 1").run(email);
+  return { success: "Sign-in email changed.", email };
 }
 
 export async function changePassword(_: FormState, form: FormData): Promise<FormState> {
