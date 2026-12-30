@@ -66,13 +66,18 @@ Report only what was said. Use null for anything not mentioned. Never guess or f
 - plot_area: the size of the land.
 - built_up_area: the construction area. If only one area is given and it describes the house or building rather than the land, it is the built_up_area.
 - For an area, give amount and unit, or for dimensions such as "30 by 40" give length and width without multiplying. Use sqft for feet and sqm for metres. If no unit is said, use sqft.
-- built_up_scope: per_floor if they said it is for each floor, whole_building if they said it is the total, otherwise unclear.
+- built_up_scope: about the built_up_area only. whole_building if they said total, overall, whole or entire, such as "total built-up area 3000 square feet" or "3000 square feet in total". per_floor if they said each floor, every floor or per floor. Otherwise unclear.
 - floors: the total number of floors including the ground floor. "Ground plus one", "G plus 1" and "duplex" are 2. "Ground floor only" is 1.
 - parking_cars: the number of cars to park. "No parking" is 0. If parking is wanted but no number is given, use 1.
 - package: only if they name one. Packages: ${config.packages.map((item) => item.name).join(", ")}.
 - extras: only those asked for, with the quantity converted to the unit shown, or null if no quantity was said. Extras: ${extras.join("; ")}.
 - other_details: construction details that fit none of the above, written as "Label: value" with the unit, such as "Height: 10 ft", "Concrete ratio: 1:2:4" or "Material: cement". Leave out names, phone numbers and other personal details.`;
 }
+
+/** Backs up the model, because reading a total as each floor's area multiplies the cost. */
+const saysTotal = (text: string) =>
+  /\b(total|overall|whole|entire|combined)\b[^.,;]{0,20}\b(built|build|construction|area)/i.test(text) ||
+  /\b(sq\.? ?ft|square (feet|foot|metres?|meters?)|sq\.? ?m)\.?,? (in total|total|altogether|overall)\b/i.test(text);
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 const positive = (value: unknown) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null);
@@ -88,7 +93,8 @@ function readArea(raw: unknown) {
   return { sqft: size * areaUnits[unit], spoken };
 }
 
-export function readExtraction(config: CalculatorConfig, raw: unknown): Extraction {
+/** `text` is what was said, for checks the model can get wrong. */
+export function readExtraction(config: CalculatorConfig, raw: unknown, text = ""): Extraction {
   const data = isObject(raw) ? raw : {};
   const values: ExtractedValues = { addons: [] };
   const spoken: Extraction["spoken"] = {};
@@ -115,7 +121,7 @@ export function readExtraction(config: CalculatorConfig, raw: unknown): Extracti
   const built = readArea(data.built_up_area);
   if (built) {
     spoken.builtUpArea = built.spoken;
-    const total = data.built_up_scope === "whole_building";
+    const total = data.built_up_scope === "whole_building" || (data.built_up_scope !== "per_floor" && saysTotal(text));
     if (total && !floors) {
       notes.push(`You gave a total built-up area of ${built.spoken}. Enter the area for each floor.`);
     } else {

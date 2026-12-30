@@ -49,6 +49,16 @@ test("divides a total area across the floors", () => {
   assert.equal(unknown.notes.length, 1);
 });
 
+test("recognises a spoken total the model wasn't sure about", () => {
+  const raw = { ...empty, built_up_area: area(3000), floors: 3 };
+  const perFloor = (text, scope = "unclear") => readExtraction(config, { ...raw, built_up_scope: scope }, text).values.builtUpArea;
+  assert.equal(perFloor("ground plus two floors, total built up area 3000 sq.ft, luxury package"), 1000);
+  assert.equal(perFloor("G+2 house, 3000 square feet in total"), 1000);
+  assert.equal(perFloor("G+2 house, 3000 sq.ft"), 3000);
+  assert.equal(perFloor("total three floors, 3000 sq.ft"), 3000);
+  assert.equal(perFloor("total area is large, 3000 sq.ft on each floor", "per_floor"), 3000);
+});
+
 test("keeps the cement example's unsupported details apart", () => {
   const result = read({ built_up_area: area(1200), other_details: ["Height: 10 ft", "Concrete ratio: 1:2:4"] });
   assert.equal(result.values.builtUpArea, 1200);

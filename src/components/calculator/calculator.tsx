@@ -220,7 +220,7 @@ export function Calculator({ config, disclaimer, voiceEnabled }: CalculatorProps
           </fieldset>
         )}
 
-        {view === "record" && <VoicePanel onResult={applyVoice} onManual={() => changeMode("manual")} />}
+        {view === "record" && <VoicePanel config={config} onResult={applyVoice} onManual={() => changeMode("manual")} />}
 
         {view === "review" && voice && (
           <Review

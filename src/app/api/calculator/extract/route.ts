@@ -29,6 +29,7 @@ export async function POST(request: Request) {
     extraction = readExtraction(
       config,
       await extractJson(extractionSchema(config), extractionInstructions(config), text),
+      text,
     );
   } catch (error) {
     console.error("Extraction failed:", error instanceof Error ? error.message : error);
