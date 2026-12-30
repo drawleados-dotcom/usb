@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/admin/page-title";
+import { TranslateButton } from "@/components/admin/translate-button";
 import { requireAdmin } from "@/lib/auth/session";
-import { floorLabel, formatNumber, formatRupees } from "@/lib/calculator/engine";
+import { floorLabel, formatNumber, formatRupees, type CalculatorConfig } from "@/lib/calculator/engine";
+import { describeAddons, sameText, type Extraction } from "@/lib/calculator/extract";
 import { readCalculation } from "@/lib/calculator/store";
 
 // Every admin page checks the sign-in first and may redirect, so it can't render instantly.
@@ -11,6 +13,7 @@ export const instant = false;
 export const metadata = { title: "Calculation" };
 
 const formatDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Kolkata" });
+const NOT_MENTIONED = "Not mentioned";
 const fieldNames: Record<string, string> = {
   plotArea: "Plot area",
   builtUpArea: "Built-up area per floor",
@@ -42,6 +45,24 @@ function Rows({ rows }: { rows: [string, string][] }) {
   );
 }
 
+/** What was heard, with the visitor's own units beside any converted area. */
+function understood({ values, spoken }: Extraction, rates: CalculatorConfig): [string, string][] {
+  const area = (key: "plotArea" | "builtUpArea") => {
+    const [value, said] = [values[key], spoken[key]];
+    if (value === undefined) return said ? `Said ${said}, not used` : NOT_MENTIONED;
+    const text = `${formatNumber(value)} sq.ft`;
+    return said && said !== text ? `${text} (said ${said})` : text;
+  };
+  return [
+    ["Plot area", area("plotArea")],
+    ["Built-up area per floor", area("builtUpArea")],
+    ["Floors", values.floors === undefined ? NOT_MENTIONED : floorLabel(values.floors)],
+    ["Package", values.package === undefined ? NOT_MENTIONED : (rates.packages[values.package]?.name ?? "Removed package")],
+    ["Car parking", values.parkingCars === undefined ? NOT_MENTIONED : String(values.parkingCars)],
+    ["Extras", describeAddons(rates, values.addons.filter((addon) => rates.addons[addon.index]))],
+  ];
+}
+
 type Props = PageProps<"/admin/calculations/[id]">;
 
 async function Detail({ params }: Pick<Props, "params">) {
@@ -50,6 +71,7 @@ async function Detail({ params }: Pick<Props, "params">) {
   if (!record) notFound();
   const { input, result, rates, extraction, corrections } = record;
   const plan = rates.packages[input.package];
+  const spokenText = record.editedText ?? record.transcript;
 
   return (
     <>
@@ -68,7 +90,33 @@ async function Detail({ params }: Pick<Props, "params">) {
               <p className="whitespace-pre-wrap">{record.editedText}</p>
             </>
           )}
-          {extraction && extraction.unused.length > 0 && <p className="mt-4 text-slate">Mentioned but not used: {extraction.unused.join(", ")}</p>}
+        </Block>
+      )}
+      {spokenText && (
+        <Block title="English translation">
+          {!record.english ? (
+            <TranslateButton id={record.id} />
+          ) : sameText(record.english, spokenText) ? (
+            <p className="text-slate">Not needed. The visitor spoke English.</p>
+          ) : (
+            <p className="whitespace-pre-wrap">{record.english}</p>
+          )}
+        </Block>
+      )}
+      {extraction && (
+        <Block title="What the calculator understood">
+          <Rows rows={understood(extraction, rates)} />
+          {extraction.notes.length > 0 && (
+            <>
+              <h3 className="mt-4 font-semibold text-navy">Notes shown to the visitor</h3>
+              <ul className="list-disc pl-5">
+                {extraction.notes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {extraction.unused.length > 0 && <p className="mt-4 text-slate">Mentioned but not used: {extraction.unused.join(", ")}</p>}
         </Block>
       )}
       {corrections && (

@@ -19,6 +19,8 @@ export type Extraction = {
   notes: string[];
   /** Details this calculator has no input for. */
   unused: string[];
+  /** What was said, in English. Missing on records from before translations were made. */
+  english?: string;
 };
 
 const nullable = (type: string) => ({ type: [type, "null"] });
@@ -43,6 +45,7 @@ export function extractionSchema(config: CalculatorConfig) {
     ],
   };
   return object({
+    english: { type: "string" },
     plot_area: area,
     built_up_area: area,
     built_up_scope: { type: "string", enum: ["per_floor", "whole_building", "unclear"] },
@@ -64,6 +67,7 @@ export function extractionInstructions(config: CalculatorConfig) {
 
 Report only what was said. Use null for anything not mentioned. Never guess or fill in typical values. If the speaker corrects themselves, use the last value.
 
+- english: the whole transcript in plain English, keeping every number, unit and name exactly as said. If it is already in English, repeat it unchanged. If it mixes Tamil, Hindi or another language with English, or writes that language in English letters, translate those parts.
 - plot_area: the size of the land.
 - built_up_area: the construction area. If only one area is given and it describes the house or building rather than the land, it is the built_up_area.
 - Tamil words: மனை, நிலம், இடம் and "plot" mean the plot. கட்டிடம், கட்டுமானம் and "built-up" mean the building. சதுர அடி is sqft, சதுர மீட்டர் is sqm, சென்ட் is cent, கிரவுண்ட் as a land size is ground, but கிரவுண்ட் ஃப்ளோர் is the ground floor. 30க்கு 40 is a length and width.
@@ -162,14 +166,21 @@ export function readExtraction(config: CalculatorConfig, raw: unknown, text = ""
     .filter((item): item is string => typeof item === "string" && item.trim() !== "")
     .slice(0, 10)
     .map((item) => item.trim().slice(0, 100));
-  return { values, spoken, notes, unused };
+  const english = typeof data.english === "string" ? data.english.trim().slice(0, 4000) : "";
+  return { values, spoken, notes, unused, ...(english && { english }) };
 }
+
+/** True when a translation adds nothing, because the visitor already spoke English. */
+export const sameText = (a: string, b: string) => {
+  const letters = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
+  return letters(a) === letters(b);
+};
 
 export const foundNothing = ({ values }: Extraction) => Object.keys(values).length === 1 && !values.addons.length;
 
 export type Correction = { field: string; extracted: string | null; confirmed: string };
 
-const describeAddons = (config: CalculatorConfig, addons: CalculatorInput["addons"]) =>
+export const describeAddons = (config: CalculatorConfig, addons: CalculatorInput["addons"]) =>
   [...addons]
     .sort((a, b) => a.index - b.index)
     .map(({ index, quantity }) => (config.addons[index].unit === "fixed" ? config.addons[index].name : `${config.addons[index].name} × ${quantity}`))

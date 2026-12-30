@@ -87,13 +87,15 @@ export type CalculationSummary = {
   floors: number;
   totalArea: number;
   package: string;
+  transcript: string | null;
+  /** What was said, in English. */
+  english: string | null;
 };
 
 export type Calculation = CalculationSummary & {
   updatedAt: number;
   calculator: string;
   formulaVersion: string;
-  transcript: string | null;
   editedText: string | null;
   extraction: Extraction | null;
   corrections: Correction[] | null;
@@ -136,6 +138,7 @@ function toCalculation(row: Row): Calculation {
   const input: CalculatorInput = json(row.input);
   const rates: CalculatorConfig = json(row.rates);
   const result: Estimate = json(row.result);
+  const extraction: Extraction | null = json(row.extracted);
   return {
     id: String(row.id),
     createdAt: Number(row.created_at),
@@ -149,7 +152,8 @@ function toCalculation(row: Row): Calculation {
     formulaVersion: String(row.formula_version),
     transcript: row.transcript === null ? null : String(row.transcript),
     editedText: row.edited_text === null ? null : String(row.edited_text),
-    extraction: json(row.extracted),
+    extraction,
+    english: extraction?.english ?? null,
     corrections: json(row.corrections),
     input,
     units: json(row.units),
@@ -158,8 +162,8 @@ function toCalculation(row: Row): Calculation {
   };
 }
 
-const summary = ({ id, createdAt, method, total, floors, totalArea, package: plan }: Calculation): CalculationSummary => ({
-  id, createdAt, method, total, floors, totalArea, package: plan,
+const summary = ({ id, createdAt, method, total, floors, totalArea, package: plan, transcript, english }: Calculation): CalculationSummary => ({
+  id, createdAt, method, total, floors, totalArea, package: plan, transcript, english,
 });
 
 /** `visitor` null lists everyone's, for the admin panel. */
@@ -177,3 +181,9 @@ export function readCalculation(id: string, visitor: string | null) {
   const row = open().prepare("SELECT * FROM calculations WHERE id = ?").get(id);
   return row && (visitor === null || row.visitor === visitor) ? toCalculation(row) : null;
 }
+
+/** Adds a translation to a record made before they were saved automatically. Nothing else changes. */
+export const saveEnglish = (id: string, extraction: Extraction, english: string) =>
+  open()
+    .prepare("UPDATE calculations SET extracted = ?, updated_at = ? WHERE id = ?")
+    .run(JSON.stringify({ ...extraction, english }), Date.now(), id);

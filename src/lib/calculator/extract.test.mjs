@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { validateInput } from "./engine.ts";
-import { extractionSchema, findCorrections, foundNothing, readExtraction } from "./extract.ts";
+import { extractionSchema, findCorrections, foundNothing, readExtraction, sameText } from "./extract.ts";
 
 const config = {
   settings: { baseMonths: 11, monthsPerFloor: 4, maxFloors: 4, parkingBay: 200, rangePercent: 8, loanRate: 8.5, loanYears: 20 },
@@ -117,4 +117,11 @@ test("builds a strict schema", () => {
     Object.values(node).forEach(check);
   };
   check(extractionSchema(config));
+});
+
+test("keeps the English translation and knows when it adds nothing", () => {
+  assert.equal(readExtraction(config, { english: " I want a house. " }).english, "I want a house.");
+  assert.equal("english" in readExtraction(config, {}), false);
+  assert.equal(sameText("Ground plus one.", "ground plus one"), true);
+  assert.equal(sameText("எனக்கு வீடு வேண்டும்", "I want a house"), false);
 });

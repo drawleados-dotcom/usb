@@ -5,6 +5,7 @@ import { secondaryButton } from "@/components/admin/form";
 import { PageTitle } from "@/components/admin/page-title";
 import { requireAdmin } from "@/lib/auth/session";
 import { floorLabel, formatNumber, formatRupees } from "@/lib/calculator/engine";
+import { sameText } from "@/lib/calculator/extract";
 import { countCalculations, listCalculations } from "@/lib/calculator/store";
 
 // Every admin page checks the sign-in first and may redirect, so it can't render instantly.
@@ -35,7 +36,7 @@ async function Calculations({ searchParams }: Pick<Props, "searchParams">) {
       {items.length === 0 ? (
         <p className="rounded-xl border border-black/10 bg-white p-6 text-[15px] text-slate">No estimates yet. They appear here as soon as a visitor calculates one.</p>
       ) : (
-        <ul className="divide-y divide-black/10 rounded-xl border border-black/10 bg-white">
+        <ul className="divide-y divide-black/10 overflow-hidden rounded-xl border border-black/10 bg-white">
           {items.map((item) => (
             <li key={item.id}>
               <Link href={`/admin/calculations/${item.id}`} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-black/[0.03]">
@@ -47,6 +48,12 @@ async function Calculations({ searchParams }: Pick<Props, "searchParams">) {
                   <span className="block text-[13px] text-slate-light">
                     {formatDate.format(item.createdAt)}, {item.method === "voice" ? "voice input" : "manual input"}
                   </span>
+                  {item.transcript && (
+                    <span className="mt-2 grid gap-1 text-[14px] leading-5 text-slate">
+                      <span className="line-clamp-2">Said: “{item.transcript}”</span>
+                      {item.english && !sameText(item.english, item.transcript) && <span className="line-clamp-2">In English: “{item.english}”</span>}
+                    </span>
+                  )}
                 </span>
                 <ChevronRight aria-hidden className="size-4 text-slate" />
               </Link>

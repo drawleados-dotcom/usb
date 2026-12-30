@@ -6,7 +6,7 @@ One engine, `src/lib/calculator/engine.ts`, validates and calculates every estim
 
 1. `src/components/voice/use-recorder.ts` records up to 60 seconds in the browser. The microphone needs HTTPS, or localhost.
 2. `transcribe` sends the audio to Google Gemini and saves the text. The audio isn't stored.
-3. `extract` asks a language model for the details that were stated, then `src/lib/calculator/extract.ts` converts units, checks every value and maps it to the calculator inputs.
+3. `extract` asks a language model for the details that were stated, then `src/lib/calculator/extract.ts` converts units, checks every value and maps it to the calculator inputs. The same request returns an English translation for the admin panel.
 4. The visitor reviews, corrects and confirms. Only then is anything calculated.
 
 To add voice to another calculator, reuse `use-recorder.ts` and `src/lib/voice/gemini.ts`, and write a schema, instructions and mapping like `extract.ts`.
