@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ExternalLink, FileText, FormInput, Images, Inbox, LayoutDashboard, LogOut, Menu, Newspaper, PanelTop, Search, Settings, Star, Waypoints, X,
+  Calculator, ExternalLink, FileText, FormInput, Images, Inbox, LayoutDashboard, LogOut, Menu, Newspaper, PanelTop, Search, Settings, Star, Waypoints, X,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 const items = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/leads", label: "Leads", icon: Inbox },
+  { href: "/admin/calculations", label: "Calculations", icon: Calculator },
   { href: "/admin/lead-sources", label: "Lead sources", icon: Waypoints },
   { href: "/admin/pages", label: "Pages", icon: FileText },
   { href: "/admin/media", label: "Media", icon: Images },

@@ -21,13 +21,16 @@ type ResultsProps = {
   input: CalculatorInput;
   estimate: Estimate;
   disclaimer: string;
-  onBack: () => void;
+  createdAt?: number;
+  onBack?: () => void;
   onEdit: () => void;
+  editLabel: string;
 };
 
+const formatDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "Asia/Kolkata" });
 const heading = "font-heading text-[19px] font-semibold text-navy";
 
-export function Results({ config, input, estimate, disclaimer, onBack, onEdit }: ResultsProps) {
+export function Results({ config, input, estimate, disclaimer, createdAt, onBack, onEdit, editLabel }: ResultsProps) {
   const [rate, setRate] = useState(config.settings.loanRate);
   const [years, setYears] = useState(config.settings.loanYears);
   const [pdf, setPdf] = useState<"idle" | "busy" | "failed">("idle");
@@ -58,6 +61,7 @@ export function Results({ config, input, estimate, disclaimer, onBack, onEdit }:
   return (
     <div className="grid gap-10">
       <div>
+        {createdAt && <p className="mb-4 text-[15px] text-slate">Saved on {formatDate.format(createdAt)}, using the rates at that time.</p>}
         <div className="rounded-2xl bg-navy px-4 py-8 text-center text-white">
           <h2 className="text-[15px] font-medium text-white/80">Total estimated construction cost</h2>
           <p className="mt-2 font-heading text-[clamp(34px,6vw,54px)] leading-tight font-bold text-brand">{formatRupees(estimate.total)}</p>
@@ -140,11 +144,13 @@ export function Results({ config, input, estimate, disclaimer, onBack, onEdit }:
             <Download aria-hidden className="size-5" />
             {pdf === "busy" ? "Preparing PDF…" : "Download PDF"}
           </Button>
-          <Button type="button" variant="light" className="border border-black/20" onClick={onBack}>
-            Back
-          </Button>
+          {onBack && (
+            <Button type="button" variant="light" className="border border-black/20" onClick={onBack}>
+              Back
+            </Button>
+          )}
           <Button type="button" variant="light" className="border border-black/20" onClick={onEdit}>
-            Edit from start
+            {editLabel}
           </Button>
         </div>
         {pdf === "failed" && (

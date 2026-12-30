@@ -6,6 +6,7 @@ import { SectionBadge } from "@/components/shared/section-badge";
 import { calculatorConfig } from "@/lib/calculator/config";
 import { pageMetadata } from "@/lib/content/metadata";
 import { getContent } from "@/lib/content/store";
+import { hasVoiceKey } from "@/lib/voice/openai";
 
 export async function generateMetadata() {
   return pageMetadata({ ...(await getContent()).seoCalculator, path: "/calculator" });
@@ -25,7 +26,7 @@ export default async function CalculatorPage() {
             </Heading>
             <Lead className="mx-auto mt-3 max-w-[720px] text-[clamp(16px,1.39vw,20px)]">{calculator.text}</Lead>
           </div>
-          <Calculator config={calculatorConfig(content)} disclaimer={calculator.disclaimer} />
+          <Calculator config={calculatorConfig(content)} disclaimer={calculator.disclaimer} voiceEnabled={await hasVoiceKey()} />
         </div>
       </main>
     </SiteShell>
