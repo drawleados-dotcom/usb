@@ -115,6 +115,8 @@ function Control(props: ControlProps) {
     );
   if (field.type === "textarea")
     return <textarea {...shared} maxLength={field.max} rows={(field.max ?? 0) > 200 ? 4 : 2} className={cn(inputClass, "field-sizing-content")} />;
+  if (field.type === "number")
+    return <input {...shared} type="number" min={field.min} max={field.max} step={field.decimals ? "any" : 1} />;
   return <input {...shared} type="text" maxLength={field.max} />;
 }
 

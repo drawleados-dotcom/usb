@@ -1,13 +1,19 @@
-import { projectStatuses, type SectionKey } from "./defaults";
+import { LOAN_RATE, LOAN_YEARS } from "@/lib/calculator/engine";
+import { addonUnits, projectStatuses, type SectionKey } from "./defaults";
 
 export type Field = {
   name: string;
   label: string;
-  type: "text" | "textarea" | "image" | "link" | "select" | "rating";
+  type: "text" | "textarea" | "image" | "link" | "select" | "rating" | "number";
   /** Starts a new titled block in the form. */
   heading?: string;
   help?: string;
+  /** Longest text, or the highest number. */
   max?: number;
+  /** Lowest number. */
+  min?: number;
+  /** Allows a number like 8.5. */
+  decimals?: boolean;
   optional?: boolean;
   options?: { value: string; label: string }[];
 };
@@ -19,7 +25,14 @@ export type Section = {
   group: string;
   fields: Field[];
   /** Present when the section is a list of items. */
-  list?: { item: string; titleField: string; min: number; max: number };
+  list?: {
+    item: string;
+    titleField: string;
+    min: number;
+    max: number;
+    /** This number field must add up to 100. */
+    percentField?: string;
+  };
 };
 
 export type FieldErrors = Record<string, string>;
@@ -37,6 +50,14 @@ const area = (name: string, label: string, extra: Partial<Field> = {}): Field =>
   label,
   type: "textarea",
   max: 800,
+  ...extra,
+});
+const number = (name: string, label: string, min: number, max: number, extra: Partial<Field> = {}): Field => ({
+  name,
+  label,
+  type: "number",
+  min,
+  max,
   ...extra,
 });
 const image = (extra: Partial<Field> = {}): Field => ({ name: "image", label: "Photo", type: "image", ...extra });
@@ -264,6 +285,59 @@ export const sections: Section[] = [
     fields: [text("title", "Title", { max: 60 }), text("text", "Description")],
   },
   {
+    key: "calculatorPackages",
+    title: "Calculator packages",
+    description: "Packages and rates in the construction calculator.",
+    group: "Calculator",
+    list: { item: "package", titleField: "name", min: 1, max: 8 },
+    fields: [
+      text("name", "Name", { max: 20 }),
+      text("badge", "Badge", { max: 14, optional: true, help: "Small label above the package, such as Popular." }),
+      number("rate", "Construction rate (₹ per sq.ft)", 1, 100_000),
+      number("parkingRate", "Car parking rate (₹ per sq.ft)", 0, 100_000),
+    ],
+  },
+  {
+    key: "calculatorAddons",
+    title: "Calculator extras",
+    description: "Optional extras visitors can add to their estimate.",
+    group: "Calculator",
+    list: { item: "extra", titleField: "name", min: 1, max: 30 },
+    fields: [
+      text("name", "Name", { max: 50 }),
+      { name: "unit", label: "Priced", type: "select", options: addonUnits },
+      number("price", "Price (₹)", 0, 100_000_000),
+      number("quantity", "Starting quantity", 1, 100_000, { help: "Not used for a fixed price." }),
+    ],
+  },
+  {
+    key: "calculatorPhases",
+    title: "Calculator phases",
+    description: "How the construction cost is split. The shares must add up to 100%.",
+    group: "Calculator",
+    list: { item: "phase", titleField: "name", min: 1, max: 20, percentField: "percent" },
+    fields: [text("name", "Name", { max: 50 }), number("percent", "Share (%)", 0, 100, { decimals: true })],
+  },
+  {
+    key: "calculator",
+    title: "Calculator settings",
+    description: "Text, timeline and loan settings for the construction calculator.",
+    group: "Calculator",
+    fields: [
+      text("badge", "Badge", { heading: "Page text" }),
+      title("title"),
+      area("text", "Paragraph", { max: 200 }),
+      area("disclaimer", "Note under the estimate"),
+      number("baseMonths", "Months for one floor", 1, 60, { heading: "Estimate" }),
+      number("monthsPerFloor", "Months for each extra floor", 0, 24),
+      number("maxFloors", "Most floors to offer", 1, 8),
+      number("parkingBay", "Space for each car (sq.ft)", 1, 1000),
+      number("rangePercent", "Likely range (± %)", 0, 50, { decimals: true }),
+      number("loanRate", "Starting interest rate (%)", LOAN_RATE.min, LOAN_RATE.max, { heading: "EMI", decimals: true }),
+      number("loanYears", "Starting loan period (years)", LOAN_YEARS.min, LOAN_YEARS.max),
+    ],
+  },
+  {
     key: "links",
     title: "Buttons and links",
     description:
@@ -301,6 +375,12 @@ function checkField(field: Field, raw: unknown): { value: string | number; error
     const value = Number(raw);
     return Number.isInteger(value) && value >= 1 && value <= 5 ? { value } : { value: 5, error: "Choose 1 to 5 stars." };
   }
+  if (field.type === "number") {
+    const { min = 0, max = Number.MAX_SAFE_INTEGER, decimals } = field;
+    const value = typeof raw === "number" ? raw : typeof raw === "string" && raw.trim() ? Number(raw) : NaN;
+    if (value >= min && value <= max && (decimals || Number.isInteger(value))) return { value };
+    return { value: min, error: `Enter a ${decimals ? "" : "whole "}number from ${min} to ${max.toLocaleString("en-IN")}.` };
+  }
   const value = typeof raw === "string" ? raw.replace(/\r\n/g, "\n").trim() : "";
   if (!value) return field.optional ? { value } : { value, error: `${field.label} is required.` };
   if (field.max && value.length > field.max) return { value, error: `Keep this to ${field.max} characters or fewer.` };
@@ -333,5 +413,11 @@ export function validateSection(section: Section, input: unknown) {
     errors._ = min === max ? `This section needs exactly ${min} items.` : `Add between ${min} and ${max} ${item}s.`;
     return { value: [], errors };
   }
-  return { value: items.map((raw, i) => clean(raw, `${i}.`)), errors };
+  const value = items.map((raw, i) => clean(raw, `${i}.`));
+  const { percentField } = section.list;
+  if (percentField && !Object.keys(errors).length) {
+    const total = value.reduce((sum, row) => sum + Number(row[percentField]), 0);
+    if (Math.abs(total - 100) > 0.001) errors._ = `The shares add up to ${Number(total.toFixed(2))}%. Change them to total 100%.`;
+  }
+  return { value, errors };
 }

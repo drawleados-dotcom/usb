@@ -193,6 +193,50 @@ export const defaultContent = {
     { title: "Teak Main Frame & UPVC 3-Track Windows", text: "Saint-Gobain glass & mosquito mesh integrated throughout" },
     { title: "10-Year Comprehensive Structural Warranty", text: "Secured with 100% Escrow milestone verification guarantee" },
   ],
+  calculator: {
+    badge: "Free Estimate Tool",
+    title: "House Construction Cost Calculator",
+    text: "Get a phase-wise budget for your home in under a minute.",
+    baseMonths: 11,
+    monthsPerFloor: 4,
+    maxFloors: 4,
+    parkingBay: 200,
+    rangePercent: 8,
+    loanRate: 8.5,
+    loanYears: 20,
+    disclaimer:
+      "All figures are approximate estimates. Actual costs depend on site conditions, soil type, material price fluctuations, and contractor negotiations. Government approval charges, architect fees, EB/water connection charges, and interior furnishing are excluded.",
+  },
+  calculatorPackages: [
+    { name: "Basic", rate: 1899, parkingRate: 1800, badge: "" },
+    { name: "Standard", rate: 2199, parkingRate: 1900, badge: "" },
+    { name: "Premium", rate: 2549, parkingRate: 2000, badge: "Popular" },
+    { name: "Luxury", rate: 2899, parkingRate: 2100, badge: "" },
+  ],
+  calculatorAddons: [
+    { name: "Waste Water Recycling Tank", unit: "fixed", price: 30000, quantity: 1 },
+    { name: "Solar Panels (3kW)", unit: "fixed", price: 150000, quantity: 1 },
+    { name: "Main Gate (MS / Sliding)", unit: "fixed", price: 125000, quantity: 1 },
+    { name: "CCTV & Security System", unit: "fixed", price: 30000, quantity: 1 },
+    { name: "Smart Home Automation", unit: "fixed", price: 20000, quantity: 1 },
+    { name: "Lift (4 Passenger)", unit: "fixed", price: 800000, quantity: 1 },
+    { name: "Conventional Septic Tank", unit: "litre", price: 23, quantity: 2000 },
+    { name: "Underground Sump", unit: "litre", price: 25, quantity: 10000 },
+    { name: "Overhead Concrete Tank", unit: "litre", price: 35, quantity: 2000 },
+    { name: "Compound Wall", unit: "foot", price: 2300, quantity: 100 },
+  ],
+  calculatorPhases: [
+    { name: "Foundation & Excavation", percent: 10 },
+    { name: "RCC Structure", percent: 23 },
+    { name: "Brickwork", percent: 10 },
+    { name: "Plumbing", percent: 8 },
+    { name: "Electrical", percent: 7 },
+    { name: "Plastering", percent: 8 },
+    { name: "Flooring", percent: 10 },
+    { name: "Painting", percent: 5 },
+    { name: "Doors & Windows", percent: 9 },
+    { name: "Fixtures & Finishing", percent: 10 },
+  ],
   reviews: [
     {
       name: "Liam Scott",
@@ -266,7 +310,7 @@ export const defaultContent = {
     { label: "About Us", href: "#about" },
     { label: "Residential Construction", href: "#residential" },
     { label: "Packages", href: "#packages" },
-    { label: "Construction Calculator", href: "#packages" },
+    { label: "Construction Calculator", href: "/calculator" },
     { label: "Projects", href: "#projects" },
     { label: "Careers", href: "#careers" },
     { label: "Blog", href: "#team" },
@@ -280,4 +324,10 @@ export const projectStatuses = [
   { value: "delivered", label: "Delivered" },
   { value: "under-construction", label: "Under Construction" },
   { value: "coming-soon", label: "Coming Soon" },
+];
+
+export const addonUnits = [
+  { value: "fixed", label: "Fixed price" },
+  { value: "litre", label: "Per litre" },
+  { value: "foot", label: "Per running foot" },
 ];

@@ -37,12 +37,13 @@ function NewPassword() {
   );
 }
 
-export function SetupForm() {
+export function SetupForm({ needsKey }: { needsKey: boolean }) {
   const [state, action, pending] = useActionState(setup, initial);
   return (
     <form action={action} className="grid gap-5">
       {state.error && <Notice tone="error">{state.error}</Notice>}
       <Input id="email" name="email" type="email" label="Email" autoComplete="username" defaultValue={state.email} required />
+      {needsKey && <Input id="key" name="key" type="password" label="Setup key (ADMIN_SETUP_KEY on the server)" autoComplete="off" required />}
       <NewPassword />
       <button disabled={pending} className={primaryButton}>
         {pending ? "Creating account…" : "Create account"}

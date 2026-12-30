@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { endSession, hashPassword, readAdmin, requireAdmin, startSession, verifyPassword } from "./session";
+import { canSetUp, checkSetupKey } from "./setup-key";
 
 export type FormState = { error?: string; success?: string; email?: string };
 
@@ -21,14 +22,23 @@ const checkNewPassword = (password: string, repeat: string) => {
   if (password !== repeat) return "The two passwords don't match.";
 };
 
-/** First account only, and only from the development server on your own computer. */
+/** First account only. A live server also asks for ADMIN_SETUP_KEY. */
 export async function setup(_: FormState, form: FormData): Promise<FormState> {
-  if (process.env.NODE_ENV !== "development" || readAdmin()) redirect("/admin/login");
+  if (!canSetUp() || readAdmin()) redirect("/admin/login");
   const email = read(form, "email").trim().toLowerCase();
   if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Enter a valid email address.", email };
   const password = read(form, "password");
   const error = checkNewPassword(password, read(form, "repeat"));
   if (error) return { error, email };
+  if (attempts.lockedUntil > Date.now()) return { error: "Too many attempts. Wait a minute and try again.", email };
+  if (!checkSetupKey(read(form, "key"))) {
+    if (++attempts.fails >= MAX_FAILS) {
+      attempts.fails = 0;
+      attempts.lockedUntil = Date.now() + LOCK_MS;
+    }
+    return { error: "Wrong setup key.", email };
+  }
+  attempts.fails = 0;
   const hash = await hashPassword(password);
   const { changes } = db().prepare("INSERT OR IGNORE INTO admin (id, email, password) VALUES (1, ?, ?)").run(email, hash);
   if (!changes) redirect("/admin/login");

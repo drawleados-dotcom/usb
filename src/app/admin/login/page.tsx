@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { LoginForm } from "@/components/admin/account-forms";
 import { AuthCard } from "@/components/admin/auth-card";
 import { getAdmin, readAdmin } from "@/lib/auth/session";
+import { canSetUp } from "@/lib/auth/setup-key";
 
 export const metadata = { title: "Sign in" };
 
@@ -14,11 +15,11 @@ async function Login() {
         <LoginForm />
       </AuthCard>
     );
-  if (process.env.NODE_ENV === "development") redirect("/admin/setup");
+  if (canSetUp()) redirect("/admin/setup");
   return (
     <AuthCard
       title="No admin account yet"
-      text="Create the account on your own computer with “npm run dev”, then copy the project's data folder to this server."
+      text="Set ADMIN_SETUP_KEY (at least 20 characters) in this server's environment variables, restart the website, then open this page again."
     />
   );
 }
