@@ -14,7 +14,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const waits: Record<string, number> = { day: DAY, week: 7 * DAY, month: 30 * DAY };
 
 /** Remembers when the popup was last seen, so it doesn't keep opening by itself. */
-function markSeen() {
+export function markSeen() {
   try {
     sessionStorage.setItem(SEEN, "1");
     localStorage.setItem(SEEN, String(Date.now()));

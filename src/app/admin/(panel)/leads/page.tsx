@@ -68,7 +68,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
         <LeadTable leads={leads} />
       ) : (
         <p className="rounded-xl border border-black/10 bg-white p-6 text-[15px] text-slate">
-          {filtered ? "No leads match these filters." : "No leads yet. Enquiries from the contact form and popup will appear here."}
+          {filtered ? "No leads match these filters." : "No leads yet. Enquiries from the contact form, popup and calculator will appear here."}
         </p>
       )}
       {pages > 1 && (

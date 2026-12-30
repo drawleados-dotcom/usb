@@ -1,8 +1,11 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { LeadStatusForm } from "@/components/admin/lead-forms";
 import { PageTitle } from "@/components/admin/page-title";
 import { requireAdmin } from "@/lib/auth/session";
+import { floorLabel, formatNumber, formatRupees } from "@/lib/calculator/engine";
+import { calculationsOfLead } from "@/lib/calculator/store";
 import { deleteLead } from "@/lib/leads/actions";
 import { formatDate } from "@/lib/leads/dates";
 import { formLabels } from "@/lib/leads/statuses";
@@ -20,6 +23,7 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
   const lead = readLead(Number((await params).id) || 0);
   if (!lead) notFound();
 
+  const calculations = calculationsOfLead(lead.id);
   const phone = lead.phone.replace(/[^\d+]/g, "");
   const contact = [
     { label: "Phone", value: lead.phone, href: `tel:${phone}` },
@@ -63,6 +67,26 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
             <h2 className="mb-5 font-heading text-[18px] font-semibold text-navy">Enquiry</h2>
             {details(contact)}
           </section>
+          {calculations.length > 0 && (
+            <section className={card}>
+              <h2 className="mb-3 font-heading text-[18px] font-semibold text-navy">Cost calculated</h2>
+              <ul className="divide-y divide-black/10">
+                {calculations.map((item) => (
+                  <li key={item.id} className="py-3">
+                    <Link href={`/admin/calculations/${item.id}`} className="text-[16px] font-semibold text-ink underline underline-offset-2">
+                      {formatRupees(item.total)}
+                    </Link>
+                    <p className="text-[14px] text-slate">
+                      {formatNumber(item.totalArea)} sq.ft, {floorLabel(item.floors)}, {item.package}
+                    </p>
+                    <p className="text-[13px] text-slate-light">
+                      {formatDate(item.createdAt)}, {item.method === "voice" ? "voice input" : "manual input"}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section className={card}>
             <h2 className="mb-5 font-heading text-[18px] font-semibold text-navy">Where they came from</h2>
             {details(origin)}

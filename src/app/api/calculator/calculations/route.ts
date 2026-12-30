@@ -3,8 +3,8 @@ import { calculatorConfig } from "@/lib/calculator/config";
 import { calculate, validateInput } from "@/lib/calculator/engine";
 import { findCorrections } from "@/lib/calculator/extract";
 import { readInput } from "@/lib/calculator/request";
-import { insertCalculation, listCalculations, readVoice } from "@/lib/calculator/store";
-import { ensureVisitor, readVisitor } from "@/lib/calculator/visitor";
+import { insertCalculation, leadOfVisitor, listCalculations, readVoice } from "@/lib/calculator/store";
+import { readVisitor } from "@/lib/calculator/visitor";
 import { getContent } from "@/lib/content/store";
 
 const MAX_LISTED = 20;
@@ -39,11 +39,13 @@ export async function POST(request: Request) {
   if (tooMany(request)) return fail("Too many estimates were saved. Please wait a few minutes.", 429);
 
   try {
-    const visitor = await ensureVisitor();
+    const visitor = await readVisitor();
+    const leadId = visitor && leadOfVisitor(visitor);
+    if (!visitor || !leadId) return fail("Enter your details to see your estimate.", 428);
     const voice = typeof body.voiceId === "string" ? readVoice(body.voiceId, visitor) : null;
     if (body.voiceId && !voice?.extraction) return fail("That recording wasn’t found. Please record again.", 404);
     const corrections = voice?.extraction ? findCorrections(rates, voice.extraction, input) : null;
-    const saved = insertCalculation({ visitor, rates, input, result, voice, corrections });
+    const saved = insertCalculation({ visitor, leadId, rates, input, result, voice, corrections });
     return ok({ ...saved, input, result }, 201);
   } catch (error) {
     console.error("Saving the calculation failed", error);

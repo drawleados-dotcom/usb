@@ -8,4 +8,4 @@ export const leadStatuses = [
 ];
 
 export const statusLabel = (value: string) => leadStatuses.find((status) => status.value === value)?.label ?? value;
-export const formLabels: Record<string, string> = { contact: "Contact form", popup: "Popup form", manual: "Added by hand" };
+export const formLabels: Record<string, string> = { contact: "Contact form", popup: "Popup form", calculator: "Cost calculator", manual: "Added by hand" };

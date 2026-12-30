@@ -405,6 +405,18 @@ export const defaultContent = {
     { label: "Phone number", type: "phone", required: "yes", options: "" },
     { label: "Where is your plot?", type: "text", required: "no", options: "" },
   ],
+  calculatorForm: {
+    title: "Get Your Estimate",
+    text: "Enter your details to see the cost of building your home.",
+    button: "Show My Cost",
+    note: "Our team may contact you about your estimate.",
+  },
+  calculatorFields: [
+    { label: "Name", type: "name", required: "yes", options: "" },
+    { label: "Email", type: "email", required: "no", options: "" },
+    { label: "Phone number", type: "phone", required: "yes", options: "" },
+    { label: "Location", type: "text", required: "no", options: "" },
+  ],
   blogPage: {
     badge: "Blog",
     title: "Home Building Advice for Chennai",

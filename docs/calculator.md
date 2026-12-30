@@ -9,6 +9,12 @@ One engine, `src/lib/calculator/engine.ts`, validates and calculates every estim
 3. `extract` asks a language model for the details that were stated, then `src/lib/calculator/extract.ts` converts units, checks every value and maps it to the calculator inputs. The same request returns an English translation for the admin panel.
 4. The visitor reviews, corrects and confirms. Only then is anything calculated.
 
+## Visitor details
+
+Before the first estimate on each page visit, a popup asks for the visitor's details. Its text and fields are set in the admin panel under Forms. It posts to `/api/leads` with `form: "calculator"`, which saves a lead and links it to the visitor's cookie. Each calculation then stores that `lead_id`.
+
+## Adding voice elsewhere
+
 To add voice to another calculator, reuse `use-recorder.ts` and `src/lib/voice/gemini.ts`, and write a schema, instructions and mapping like `extract.ts`.
 
 ## Environment variables
@@ -39,7 +45,7 @@ All paths start with `/api/calculator`. Requests from other websites get 403. Er
 
 `input` is `{ plotArea, builtUpArea, parkingCars, floors, package, addons: [{ index, quantity }] }`. `builtUpArea` is per floor. `package` and `index` are positions in the lists set in the admin panel.
 
-Status codes: 400 unreadable, 404 not found, 409 rates changed since the page opened, 413 recording too large, 415 audio format, 422 invalid or unclear input (with `errors` by field for calculations), 429 too many requests, 502 speech service failed, 503 database failed.
+Status codes: 400 unreadable, 404 not found, 409 rates changed since the page opened, 413 recording too large, 415 audio format, 422 invalid or unclear input (with `errors` by field for calculations), 428 the visitor hasn’t sent their details yet, 429 too many requests, 502 speech service failed, 503 database failed.
 
 ## Database
 

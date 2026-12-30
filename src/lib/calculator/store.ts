@@ -43,9 +43,16 @@ function open() {
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS calculator_visitors (
+      visitor TEXT PRIMARY KEY,
+      lead_id INTEGER NOT NULL REFERENCES leads (id) ON DELETE CASCADE
+    );
     CREATE INDEX IF NOT EXISTS calculations_visitor ON calculations (visitor, created_at);
     CREATE INDEX IF NOT EXISTS calculations_created ON calculations (created_at);
   `);
+  // Added after the first release, so existing databases need it too.
+  if (!connection.prepare("SELECT 1 FROM pragma_table_info('calculations') WHERE name = 'lead_id'").get())
+    connection.exec("ALTER TABLE calculations ADD COLUMN lead_id INTEGER REFERENCES leads (id) ON DELETE SET NULL");
   ready = true;
   return connection;
 }
@@ -107,6 +114,7 @@ export type Calculation = CalculationSummary & {
 
 type NewCalculation = {
   visitor: string;
+  leadId: number;
   rates: CalculatorConfig;
   input: CalculatorInput;
   result: ReturnType<typeof calculate>;
@@ -115,18 +123,18 @@ type NewCalculation = {
 };
 
 /** Always a new record. Earlier calculations are never overwritten. */
-export function insertCalculation({ visitor, rates, input, result, voice, corrections }: NewCalculation) {
+export function insertCalculation({ visitor, leadId, rates, input, result, voice, corrections }: NewCalculation) {
   const id = randomUUID();
   const now = Date.now();
   open()
     .prepare(
-      `INSERT INTO calculations (id, visitor, calculator, formula_version, method, transcript, edited_text, extracted, corrections, input, units, rates, result, total, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO calculations (id, visitor, calculator, formula_version, method, transcript, edited_text, extracted, corrections, input, units, rates, result, total, created_at, updated_at, lead_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       id, visitor, CALCULATOR, FORMULA_VERSION, voice ? "voice" : "manual", voice?.transcript ?? null, voice?.editedText ?? null,
       voice?.extraction ? JSON.stringify(voice.extraction) : null, corrections ? JSON.stringify(corrections) : null,
-      JSON.stringify(input), JSON.stringify(units), JSON.stringify(rates), JSON.stringify(result), Math.round(result.total), now, now,
+      JSON.stringify(input), JSON.stringify(units), JSON.stringify(rates), JSON.stringify(result), Math.round(result.total), now, now, leadId,
     );
   return { id, createdAt: now };
 }
@@ -187,3 +195,26 @@ export const saveEnglish = (id: string, extraction: Extraction, english: string)
   open()
     .prepare("UPDATE calculations SET extracted = ?, updated_at = ? WHERE id = ?")
     .run(JSON.stringify({ ...extraction, english }), Date.now(), id);
+
+/** Links this visitor's next calculations to the details they just sent. */
+export const rememberLead = (visitor: string, leadId: number) =>
+  open()
+    .prepare("INSERT INTO calculator_visitors (visitor, lead_id) VALUES (?, ?) ON CONFLICT (visitor) DO UPDATE SET lead_id = excluded.lead_id")
+    .run(visitor, leadId);
+
+export function leadOfVisitor(visitor: string) {
+  const row = open().prepare("SELECT lead_id FROM calculator_visitors WHERE visitor = ?").get(visitor);
+  return row ? Number(row.lead_id) : null;
+}
+
+export const calculationsOfLead = (leadId: number) =>
+  open()
+    .prepare("SELECT * FROM calculations WHERE lead_id = ? ORDER BY created_at DESC, rowid DESC")
+    .all(leadId)
+    .map((row) => summary(toCalculation(row)));
+
+/** For the admin panel only. Visitors' own records never include it. */
+export function leadOfCalculation(id: string) {
+  const row = open().prepare("SELECT leads.id, leads.name, leads.phone FROM calculations JOIN leads ON leads.id = calculations.lead_id WHERE calculations.id = ?").get(id);
+  return row ? { id: Number(row.id), name: String(row.name) || "No name", phone: String(row.phone) } : null;
+}

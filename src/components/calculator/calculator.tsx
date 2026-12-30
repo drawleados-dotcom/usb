@@ -2,6 +2,7 @@
 
 import { Keyboard, Mic } from "lucide-react";
 import { useRef, useState } from "react";
+import { markSeen } from "@/components/site/enquiry-popup";
 import { Button } from "@/components/ui/button";
 import {
   AREA,
@@ -17,11 +18,13 @@ import {
   type CalculatorInput,
   type Estimate,
 } from "@/lib/calculator/engine";
+import type { Content } from "@/lib/content/defaults";
 import type { Calculation } from "@/lib/calculator/store";
 import { cn } from "@/lib/utils";
 import type { VoiceLanguage } from "@/lib/voice/languages";
 import { ApiError, saveCalculation, type VoiceResult } from "./api";
 import { AreaField, Choice, Switch, numberInput } from "./controls";
+import { DetailsPopup } from "./details-popup";
 import { History } from "./history";
 import { Results } from "./results";
 import { Review, type ReviewRow } from "./review";
@@ -45,9 +48,15 @@ type Mode = "manual" | "voice";
 type View = "steps" | "record" | "review" | "results";
 type Shown = { config: CalculatorConfig; input: CalculatorInput; estimate: Estimate; createdAt?: number };
 
-type CalculatorProps = { config: CalculatorConfig; disclaimer: string; voiceEnabled: boolean };
+type CalculatorProps = {
+  config: CalculatorConfig;
+  disclaimer: string;
+  voiceEnabled: boolean;
+  formText: Content["calculatorForm"];
+  formFields: Content["calculatorFields"];
+};
 
-export function Calculator({ config, disclaimer, voiceEnabled }: CalculatorProps) {
+export function Calculator({ config, disclaimer, voiceEnabled, formText, formFields }: CalculatorProps) {
   const { settings, packages, addons } = config;
   const startForm = { plotArea: "1200", builtUpArea: "1200", parkingCars: 0, floors: 1, package: Math.min(1, packages.length - 1) };
   const startExtras = () => addons.map((addon) => ({ on: false, quantity: String(addon.quantity) }));
@@ -63,6 +72,9 @@ export function Calculator({ config, disclaimer, voiceEnabled }: CalculatorProps
   const [shown, setShown] = useState<Shown | null>(null);
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  /** Asked once per page visit, then changes can be recalculated freely. */
+  const [introduced, setIntroduced] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [saves, setSaves] = useState(0);
   const card = useRef<HTMLDivElement>(null);
 
@@ -117,9 +129,14 @@ export function Calculator({ config, disclaimer, voiceEnabled }: CalculatorProps
     show("review");
   }
 
-  async function submit() {
+  function submit() {
     if (busy) return;
     if (!valid) return go(errors.plotArea || errors.builtUpArea ? 0 : errors.floors ? 1 : errors.package ? 2 : 3);
+    if (!introduced) return setAsking(true);
+    finish();
+  }
+
+  async function finish(justSent = false) {
     const estimate = calculate(config, input);
     setBusy(true);
     setSaveError(null);
@@ -128,6 +145,11 @@ export function Calculator({ config, disclaimer, voiceEnabled }: CalculatorProps
       setSaves((count) => count + 1);
     } catch (error) {
       const failure = error instanceof ApiError ? error : new ApiError("Your estimate couldn’t be saved.");
+      // The server doesn't have their details, for example because cookies were cleared.
+      if (failure.status === 428 && !justSent) {
+        setBusy(false);
+        return setAsking(true);
+      }
       setSaveError(failure.message);
       // Out-of-date rates or refused inputs mean this estimate would be wrong.
       if (failure.status === 409 || failure.status === 422) return setBusy(false);
@@ -476,6 +498,19 @@ export function Calculator({ config, disclaimer, voiceEnabled }: CalculatorProps
             : ""}
         </p>
       </div>
+      <DetailsPopup
+        text={formText}
+        fields={formFields}
+        open={asking}
+        onOpenChange={setAsking}
+        onSent={() => {
+          setAsking(false);
+          setIntroduced(true);
+          // They have just left their details, so the enquiry popup shouldn't open by itself.
+          markSeen();
+          finish(true);
+        }}
+      />
       <History version={saves} onOpen={openSaved} />
     </>
   );

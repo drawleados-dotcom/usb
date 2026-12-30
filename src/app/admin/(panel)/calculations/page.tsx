@@ -6,7 +6,7 @@ import { PageTitle } from "@/components/admin/page-title";
 import { requireAdmin } from "@/lib/auth/session";
 import { floorLabel, formatNumber, formatRupees } from "@/lib/calculator/engine";
 import { sameText } from "@/lib/calculator/extract";
-import { countCalculations, listCalculations } from "@/lib/calculator/store";
+import { countCalculations, leadOfCalculation, listCalculations } from "@/lib/calculator/store";
 
 // Every admin page checks the sign-in first and may redirect, so it can't render instantly.
 export const instant = false;
@@ -23,7 +23,7 @@ async function Calculations({ searchParams }: Pick<Props, "searchParams">) {
   const total = countCalculations();
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(pages, Math.max(1, Math.trunc(Number((await searchParams).page)) || 1));
-  const items = listCalculations(null, PAGE_SIZE, (page - 1) * PAGE_SIZE);
+  const items = listCalculations(null, PAGE_SIZE, (page - 1) * PAGE_SIZE).map((item) => ({ ...item, lead: leadOfCalculation(item.id) }));
 
   return (
     <>
@@ -42,6 +42,7 @@ async function Calculations({ searchParams }: Pick<Props, "searchParams">) {
               <Link href={`/admin/calculations/${item.id}`} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-black/[0.03]">
                 <span className="min-w-0 grow">
                   <span className="block text-[16px] font-semibold text-ink">{formatRupees(item.total)}</span>
+                  {item.lead && <span className="block text-[14px] text-ink">{[item.lead.name, item.lead.phone].filter(Boolean).join(", ")}</span>}
                   <span className="block text-[14px] text-slate">
                     {formatNumber(item.totalArea)} sq.ft, {floorLabel(item.floors)}, {item.package}
                   </span>

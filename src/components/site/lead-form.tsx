@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { readVisit } from "./visit-tracker";
 
 type LeadFormProps = {
-  form: "contact" | "popup";
+  form: "contact" | "popup" | "calculator";
   fields: FormFieldConfig[];
   button: string;
   note: string;

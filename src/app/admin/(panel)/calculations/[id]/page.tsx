@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/admin/page-title";
@@ -5,7 +6,7 @@ import { TranslateButton } from "@/components/admin/translate-button";
 import { requireAdmin } from "@/lib/auth/session";
 import { floorLabel, formatNumber, formatRupees, type CalculatorConfig } from "@/lib/calculator/engine";
 import { describeAddons, sameText, type Extraction } from "@/lib/calculator/extract";
-import { readCalculation } from "@/lib/calculator/store";
+import { leadOfCalculation, readCalculation } from "@/lib/calculator/store";
 
 // Every admin page checks the sign-in first and may redirect, so it can't render instantly.
 export const instant = false;
@@ -71,6 +72,7 @@ async function Detail({ params }: Pick<Props, "params">) {
   if (!record) notFound();
   const { input, result, rates, extraction, corrections } = record;
   const plan = rates.packages[input.package];
+  const lead = leadOfCalculation(record.id);
   const spokenText = record.editedText ?? record.transcript;
 
   return (
@@ -81,6 +83,14 @@ async function Detail({ params }: Pick<Props, "params">) {
         text={`${formatDate.format(record.createdAt)}, ${record.method === "voice" ? "voice input" : "manual input"}`}
       />
 
+      {lead && (
+        <Block title="Lead">
+          <Link href={`/admin/leads/${lead.id}`} className="font-medium underline underline-offset-2">
+            {lead.name}
+          </Link>
+          {lead.phone && <p className="text-slate">{lead.phone}</p>}
+        </Block>
+      )}
       {record.transcript && (
         <Block title="What the visitor said">
           <p className="whitespace-pre-wrap">{record.transcript}</p>

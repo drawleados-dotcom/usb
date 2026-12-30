@@ -25,7 +25,12 @@ export function LeadTable({ leads }: { leads: Lead[] }) {
             href={`/admin/leads/${lead.id}`}
             className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-3.5 transition hover:bg-black/[0.03] md:grid-cols-[1.3fr_1.2fr_1fr_1.2fr_110px]"
           >
-            <span className="truncate text-[15px] font-medium text-ink">{lead.name || "No name"}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="truncate text-[15px] font-medium text-ink">{lead.name || "No name"}</span>
+              {lead.form === "calculator" && (
+                <span className="shrink-0 rounded-full border border-cream-border bg-cream px-2 text-[12px] leading-5 text-ink">Calculator</span>
+              )}
+            </span>
             <span className="truncate text-[14px] text-slate max-md:order-3">{lead.phone || lead.email}</span>
             <span className="truncate text-[14px] text-slate max-md:order-4 max-md:text-right">{lead.source}</span>
             <span className="text-[14px] text-slate max-md:order-5">{formatDate(lead.createdAt)}</span>

@@ -292,7 +292,7 @@ export const sections: Section[] = [
     list: { item: "link", titleField: "label", min: 0, max: 8 },
     fields: [text("label", "Name", { max: 30 }), link("href", "Link")],
   },
-  ...(["contactFields", "popupFields"] as const).map(
+  ...(["contactFields", "popupFields", "calculatorFields"] as const).map(
     (key): Section => ({
       key,
       title: "Fields",

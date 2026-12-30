@@ -384,6 +384,16 @@ const forms: Area = {
         list("popupFields"),
       ],
     },
+    {
+      id: "calculator",
+      title: "Calculator form",
+      description: "Opens when a visitor calculates a cost. The cost shows after they send it.",
+      view: "/calculator",
+      parts: [
+        part("calculatorForm", [text("title", "Heading", { max: 80 }), button("button"), area("text", "Paragraph", { max: 300 }), note]),
+        list("calculatorFields"),
+      ],
+    },
   ],
 };
 

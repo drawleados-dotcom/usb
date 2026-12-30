@@ -1,3 +1,5 @@
+import { rememberLead } from "@/lib/calculator/store";
+import { ensureVisitor } from "@/lib/calculator/visitor";
 import { getContent } from "@/lib/content/store";
 import { readSubmission } from "@/lib/leads/form";
 import { matchSource, type Visit } from "@/lib/leads/sources";
@@ -45,15 +47,18 @@ export async function POST(request: Request) {
   if (!isObject(data)) return fail("Your details couldn’t be read. Please try again.", 400);
 
   const content = await getContent();
-  const form = data.form === "popup" ? "popup" : "contact";
-  const success = Response.json({ message: (form === "popup" ? content.popup : content.contactForm).success });
+  const forms = {
+    contact: { fields: content.contactFields, message: content.contactForm.success },
+    popup: { fields: content.popupFields, message: content.popup.success },
+    // The estimate itself is the answer.
+    calculator: { fields: content.calculatorFields, message: "" },
+  };
+  const form = data.form === "popup" || data.form === "calculator" ? data.form : "contact";
+  const success = Response.json({ message: forms[form].message });
   // Visitors never see this field, so only bots fill it in.
   if (short(data.website)) return success;
 
-  const { lead, errors } = readSubmission(
-    form === "popup" ? content.popupFields : content.contactFields,
-    isObject(data.values) ? data.values : {},
-  );
+  const { lead, errors } = readSubmission(forms[form].fields, isObject(data.values) ? data.values : {});
   if (Object.keys(errors).length) return fail("Please check the highlighted fields.", 422, errors);
 
   const address = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
@@ -67,6 +72,7 @@ export async function POST(request: Request) {
     click: short(raw.click),
     referrer: short(raw.referrer),
   };
-  insertLead(lead, { form, page: short(data.page, 200), sourceId: matchSource(listSources(), visit), visit });
+  const id = insertLead(lead, { form, page: short(data.page, 200), sourceId: matchSource(listSources(), visit), visit });
+  if (form === "calculator") rememberLead(await ensureVisitor(), id);
   return success;
 }

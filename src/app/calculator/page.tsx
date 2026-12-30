@@ -26,7 +26,13 @@ export default async function CalculatorPage() {
             </Heading>
             <Lead className="mx-auto mt-3 max-w-[720px] text-[clamp(16px,1.39vw,20px)]">{calculator.text}</Lead>
           </div>
-          <Calculator config={calculatorConfig(content)} disclaimer={calculator.disclaimer} voiceEnabled={await hasVoiceKey()} />
+          <Calculator
+            config={calculatorConfig(content)}
+            disclaimer={calculator.disclaimer}
+            voiceEnabled={await hasVoiceKey()}
+            formText={content.calculatorForm}
+            formFields={content.calculatorFields}
+          />
         </div>
       </main>
     </SiteShell>
