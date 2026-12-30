@@ -27,9 +27,9 @@ async function Calculations({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <>
       <PageTitle title="Calculations" text="Every estimate made with the construction calculator, newest first." />
-      {process.env.OPENAI_API_KEY ? null : (
+      {process.env.GEMINI_API_KEY ? null : (
         <p className="mb-6 rounded-xl border border-cream-border bg-cream p-4 text-[15px] leading-6">
-          Voice input is hidden on the website. To turn it on, add OPENAI_API_KEY to the server’s environment variables and restart the website.
+          Voice input is hidden on the website. To turn it on, add GEMINI_API_KEY to the server’s environment variables and restart the website.
         </p>
       )}
       {items.length === 0 ? (

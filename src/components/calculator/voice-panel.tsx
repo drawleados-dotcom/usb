@@ -118,7 +118,7 @@ export function VoicePanel({ onResult, onManual }: VoicePanelProps) {
       )}
 
       <p className="mx-auto mt-8 max-w-[560px] text-[13px] leading-5 text-slate">
-        Your recording is sent to OpenAI to turn it into text. We save the text with your estimate, not the audio. Please don’t say personal details.
+        Google Gemini turns your recording into text, and Google may use it to improve its products. We save the text with your estimate, not the audio. Please don’t say personal details.
       </p>
     </section>
   );

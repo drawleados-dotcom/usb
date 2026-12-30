@@ -6,7 +6,7 @@ import { SectionBadge } from "@/components/shared/section-badge";
 import { calculatorConfig } from "@/lib/calculator/config";
 import { pageMetadata } from "@/lib/content/metadata";
 import { getContent } from "@/lib/content/store";
-import { hasVoiceKey } from "@/lib/voice/openai";
+import { hasVoiceKey } from "@/lib/voice/gemini";
 
 export async function generateMetadata() {
   return pageMetadata({ ...(await getContent()).seoCalculator, path: "/calculator" });

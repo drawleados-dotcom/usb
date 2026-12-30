@@ -5,21 +5,23 @@ One engine, `src/lib/calculator/engine.ts`, validates and calculates every estim
 ## Voice input
 
 1. `src/components/voice/use-recorder.ts` records up to 60 seconds in the browser. The microphone needs HTTPS, or localhost.
-2. `transcribe` sends the audio to OpenAI and saves the text. The audio isn't stored.
+2. `transcribe` sends the audio to Google Gemini and saves the text. The audio isn't stored.
 3. `extract` asks a language model for the details that were stated, then `src/lib/calculator/extract.ts` converts units, checks every value and maps it to the calculator inputs.
 4. The visitor reviews, corrects and confirms. Only then is anything calculated.
 
-To add voice to another calculator, reuse `use-recorder.ts` and `src/lib/voice/openai.ts`, and write a schema, instructions and mapping like `extract.ts`.
+To add voice to another calculator, reuse `use-recorder.ts` and `src/lib/voice/gemini.ts`, and write a schema, instructions and mapping like `extract.ts`.
 
 ## Environment variables
 
 | Name | Needed | Purpose |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | For voice | Without it the voice option is hidden. It appears within a few minutes of adding the key and restarting. |
+| `GEMINI_API_KEY` | For voice | Without it the voice option is hidden. It appears within a few minutes of adding the key and restarting. |
 | `VOICE_DAILY_LIMIT` | No | Recordings allowed per day for all visitors together. Default 200. |
-| `VOICE_LANGUAGES` | No | Expected spoken languages, such as `en,ta`. Default `en`. |
-| `VOICE_TRANSCRIBE_MODEL` | No | Default `gpt-transcribe`. |
-| `VOICE_EXTRACT_MODEL` | No | Default `gpt-6-luna`. |
+| `VOICE_LANGUAGES` | No | Expected spoken languages, such as `en-IN,hi-IN`. Default `en-IN`. Google's list for the default model has no Tamil, as of December 2026. |
+| `VOICE_TRANSCRIBE_MODEL` | No | Default `gemini-transcribe-1`. |
+| `VOICE_EXTRACT_MODEL` | No | Default `gemini-3.5-flash-lite`. |
+
+On Gemini's free tier Google may use what is sent to improve its products, and its terms ask for the paid tier when serving visitors in the EEA, UK or Switzerland. After moving to the paid tier, update the note in `voice-panel.tsx`.
 
 ## API
 

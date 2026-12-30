@@ -3,8 +3,9 @@ import { insertVoice } from "@/lib/calculator/store";
 import { ensureVisitor } from "@/lib/calculator/visitor";
 import { calculatorConfig } from "@/lib/calculator/config";
 import { getContent } from "@/lib/content/store";
-import { VoiceError, audioExtension, transcribe } from "@/lib/voice/openai";
+import { VoiceError, audioType, transcribe } from "@/lib/voice/gemini";
 
+const BUSY = "Voice input is busy right now. Please wait a few minutes, or enter the details manually.";
 const MAX_AUDIO = 3 * 1024 * 1024;
 const tooMany = rateLimiter(10, Number(process.env.VOICE_DAILY_LIMIT) || 200);
 
@@ -18,10 +19,10 @@ export async function POST(request: Request) {
     audio = (await request.formData()).get("audio");
   } catch {}
   if (!(audio instanceof File)) return fail("No recording was received. Please try again.", 400);
-  if (!audioExtension(audio.type)) return fail("This audio format isn’t supported. Try another browser, or enter the details manually.", 415);
+  if (!audioType(audio.type)) return fail("This audio format isn’t supported. Try another browser, or enter the details manually.", 415);
   if (audio.size > MAX_AUDIO) return fail("The recording is too long. Keep it under a minute.", 413);
   if (audio.size < 1000) return fail("We couldn’t hear anything. Check your microphone and try again.", 422);
-  if (tooMany(request)) return fail("Voice input is busy right now. Please wait a few minutes, or enter the details manually.", 429);
+  if (tooMany(request)) return fail(BUSY, 429);
 
   let transcript: string;
   try {
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
     transcript = await transcribe(audio, ["sq.ft", "G+1", "G+2", ...[...packages, ...addons].map((item) => item.name)]);
   } catch (error) {
     console.error("Transcription failed:", error instanceof Error ? error.message : error);
+    if (error instanceof VoiceError && error.kind === "busy") return fail(BUSY, 429);
     return error instanceof VoiceError && error.kind === "input"
       ? fail("We couldn’t read that recording. Please try again.", 422)
       : fail("Voice input isn’t working right now. Try again, or enter the details manually.", 502);

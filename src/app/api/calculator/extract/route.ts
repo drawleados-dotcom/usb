@@ -4,8 +4,9 @@ import { extractionInstructions, extractionSchema, foundNothing, readExtraction 
 import { readVoice, saveExtraction } from "@/lib/calculator/store";
 import { readVisitor } from "@/lib/calculator/visitor";
 import { getContent } from "@/lib/content/store";
-import { extractJson } from "@/lib/voice/openai";
+import { VoiceError, extractJson } from "@/lib/voice/gemini";
 
+const BUSY = "Voice input is busy right now. Please wait a few minutes, or enter the details manually.";
 const MAX_TEXT = 2000;
 const tooMany = rateLimiter(20, 2 * (Number(process.env.VOICE_DAILY_LIMIT) || 200));
 
@@ -20,17 +21,18 @@ export async function POST(request: Request) {
   const text = typeof body?.text === "string" ? body.text.trim() : voice.transcript;
   if (!text) return fail("Type or record your requirements first.", 422);
   if (text.length > MAX_TEXT) return fail(`Keep the text under ${MAX_TEXT} characters.`, 422);
-  if (tooMany(request)) return fail("Voice input is busy right now. Please wait a few minutes, or enter the details manually.", 429);
+  if (tooMany(request)) return fail(BUSY, 429);
 
   const config = calculatorConfig(await getContent());
   let extraction;
   try {
     extraction = readExtraction(
       config,
-      await extractJson("house_requirements", extractionSchema(config), extractionInstructions(config), text),
+      await extractJson(extractionSchema(config), extractionInstructions(config), text),
     );
   } catch (error) {
     console.error("Extraction failed:", error instanceof Error ? error.message : error);
+    if (error instanceof VoiceError && error.kind === "busy") return fail(BUSY, 429);
     return fail("We couldn’t read the details right now. Try again, or enter them manually.", 502);
   }
 
