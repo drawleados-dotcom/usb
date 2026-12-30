@@ -7,8 +7,8 @@ const BASE_URL = process.env.GEMINI_BASE_URL || "https://generativelanguage.goog
 /** Keeps the request and answer format fixed when Google changes the API. */
 const API_REVISION = "2026-05-20";
 const TRANSCRIBE_MODEL = process.env.VOICE_TRANSCRIBE_MODEL || "gemini-transcribe-1";
-/** The speech model has no Tamil, so a general model that takes audio is used for it. */
-const TAMIL_MODEL = process.env.VOICE_TAMIL_MODEL || "gemini-3.6-flash";
+/** The speech model has no Tamil, so general models that take audio are used for it: the first, then the second if that fails or is slow. */
+const TAMIL_MODELS = (process.env.VOICE_TAMIL_MODELS || "gemini-3.5-flash-lite,gemini-3.6-flash").split(",").map((model) => model.trim()).filter(Boolean);
 const EXTRACT_MODEL = process.env.VOICE_EXTRACT_MODEL || "gemini-3.5-flash-lite";
 /** For the English option. Comma separated language codes, such as "en-IN,hi-IN". */
 const LANGUAGES = (process.env.VOICE_LANGUAGES || "en-IN").split(",").map((code) => code.trim()).filter(Boolean);
@@ -50,7 +50,23 @@ type Interaction = {
   steps?: { type: string; content?: { type: string; text?: string }[] }[];
 };
 
-async function interact(body: { model: string } & Record<string, unknown>) {
+/** How long the first and second try may take. Together they stay under a minute, when hosts often give up. */
+const TIME_LIMITS = [20_000, 25_000];
+
+/** Tries again once, with the second model if there is one, unless trying again can't help. */
+async function withRetry<T>(models: string[], run: (model: string, timeLimit: number) => Promise<T>): Promise<T> {
+  const [first, second = first] = models;
+  try {
+    return await run(first, TIME_LIMITS[0]);
+  } catch (error) {
+    const canHelp = error instanceof VoiceError && (error.kind === "service" || (error.kind === "busy" && second !== first));
+    if (!canHelp || !apiKey()) throw error;
+    console.warn("Voice: trying again after", error.message);
+    return run(second, TIME_LIMITS[1]);
+  }
+}
+
+async function interact(body: { model: string } & Record<string, unknown>, timeLimit: number) {
   const key = apiKey();
   if (!key) throw new VoiceError("service", "GEMINI_API_KEY is not set");
   let response: Response;
@@ -58,7 +74,7 @@ async function interact(body: { model: string } & Record<string, unknown>) {
     response = await fetch(`${BASE_URL}/interactions`, {
       method: "POST",
       cache: "no-store",
-      signal: AbortSignal.timeout(45_000),
+      signal: AbortSignal.timeout(timeLimit),
       headers: { "Content-Type": "application/json", "x-goog-api-key": key, "Api-Revision": API_REVISION },
       // Google keeps requests for later turns unless told not to.
       body: JSON.stringify({ ...body, store: false }),
@@ -101,38 +117,55 @@ Words that may come up: ${vocabulary.join(", ")}.`;
 export async function transcribe(audio: Blob, language: VoiceLanguage, vocabulary: string[] = []) {
   const recording = { type: "audio", data: Buffer.from(await audio.arrayBuffer()).toString("base64"), mime_type: audioType(audio.type) };
   if (language === "ta") {
-    const answer = parse(
-      TAMIL_MODEL,
-      await interact({
-        model: TAMIL_MODEL,
-        system_instruction: tamilInstructions(vocabulary),
-        input: [{ type: "text", text: "Transcribe this recording." }, recording],
-        generation_config: { thinking_level: "minimal", max_output_tokens: 4000 },
-        response_format: {
-          type: "text",
-          mime_type: "application/json",
-          schema: { type: "object", properties: { transcript: { type: "string" } }, required: ["transcript"] },
-        },
-      }),
+    const answer = await withRetry(TAMIL_MODELS, async (model, timeLimit) =>
+      parse(
+        model,
+        await interact(
+          {
+            model,
+            system_instruction: tamilInstructions(vocabulary),
+            input: [{ type: "text", text: "Transcribe this recording." }, recording],
+            generation_config: { thinking_level: "minimal", max_output_tokens: 4000 },
+            response_format: {
+              type: "text",
+              mime_type: "application/json",
+              schema: { type: "object", properties: { transcript: { type: "string" } }, required: ["transcript"] },
+            },
+          },
+          timeLimit,
+        ),
+      ),
     );
     const transcript = (answer as { transcript?: unknown } | null)?.transcript;
     return typeof transcript === "string" ? transcript.trim() : "";
   }
-  return interact({
-    model: TRANSCRIBE_MODEL,
-    input: [recording],
-    generation_config: { transcription_config: { language_codes: LANGUAGES, custom_vocabulary: vocabulary } },
-  });
+  return withRetry([TRANSCRIBE_MODEL], (model, timeLimit) =>
+    interact(
+      {
+        model,
+        input: [recording],
+        generation_config: { transcription_config: { language_codes: LANGUAGES, custom_vocabulary: vocabulary } },
+      },
+      timeLimit,
+    ),
+  );
 }
 
 /** Turns text into JSON that follows `schema`. The caller still checks every value. */
 export async function extractJson(schema: object, instructions: string, text: string): Promise<unknown> {
-  const answer = await interact({
-    model: EXTRACT_MODEL,
-    system_instruction: instructions,
-    input: text,
-    generation_config: { thinking_level: "low", max_output_tokens: 3000 },
-    response_format: { type: "text", mime_type: "application/json", schema },
-  });
-  return parse(EXTRACT_MODEL, answer);
+  return withRetry([EXTRACT_MODEL], async (model, timeLimit) =>
+    parse(
+      model,
+      await interact(
+        {
+          model,
+          system_instruction: instructions,
+          input: text,
+          generation_config: { thinking_level: "low", max_output_tokens: 3000 },
+          response_format: { type: "text", mime_type: "application/json", schema },
+        },
+        timeLimit,
+      ),
+    ),
+  );
 }

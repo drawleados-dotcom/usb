@@ -24,7 +24,7 @@ To add voice to another calculator, reuse `use-recorder.ts` and `src/lib/voice/g
 | `GEMINI_API_KEY` | For voice | Without it the voice option is hidden. It appears within a few minutes of adding the key and restarting. |
 | `VOICE_DAILY_LIMIT` | No | Recordings allowed per day for all visitors together. Default 200. |
 | `VOICE_LANGUAGES` | No | Expected spoken languages, such as `en-IN,hi-IN`. Default `en-IN`. Used for the English option only. |
-| `VOICE_TAMIL_MODEL` | No | Transcribes the Tamil / Tanglish option, because Google's list for the speech model has no Tamil as of December 2026. Default `gemini-3.6-flash`. |
+| `VOICE_TAMIL_MODELS` | No | Transcribe the Tamil / Tanglish option, because Google's list for the speech model has no Tamil as of December 2026. The second model is used when the first fails or takes over 20 seconds. Default `gemini-3.5-flash-lite,gemini-3.6-flash`. |
 | `VOICE_TRANSCRIBE_MODEL` | No | Default `gemini-transcribe-1`. |
 | `VOICE_EXTRACT_MODEL` | No | Default `gemini-3.5-flash-lite`. |
 
