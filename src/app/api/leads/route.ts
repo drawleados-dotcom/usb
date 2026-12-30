@@ -1,3 +1,4 @@
+import { rateLimiter } from "@/lib/api";
 import { rememberLead } from "@/lib/calculator/store";
 import { ensureVisitor } from "@/lib/calculator/visitor";
 import { getContent } from "@/lib/content/store";
@@ -27,6 +28,9 @@ function tooMany(address: string) {
   recent.set(address, [...mine, now]);
   return false;
 }
+
+/** Every estimate asks for details, and several people may share a connection. */
+const tooManyEstimates = rateLimiter(40, 5000);
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 const short = (value: unknown, max = 100) => (typeof value === "string" ? value.trim().slice(0, max) : "");
@@ -62,7 +66,7 @@ export async function POST(request: Request) {
   if (Object.keys(errors).length) return fail("Please check the highlighted fields.", 422, errors);
 
   const address = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-  if (tooMany(address)) return fail("Too many enquiries were sent. Please wait a few minutes and try again.", 429);
+  if (form === "calculator" ? tooManyEstimates(request) : tooMany(address)) return fail("Too many enquiries were sent. Please wait a few minutes and try again.", 429);
 
   const raw = isObject(data.visit) ? data.visit : {};
   const visit: Visit = {

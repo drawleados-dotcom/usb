@@ -11,7 +11,7 @@ One engine, `src/lib/calculator/engine.ts`, validates and calculates every estim
 
 ## Visitor details
 
-Before the first estimate on each page visit, a popup asks for the visitor's details. Its text and fields are set in the admin panel under Forms. It posts to `/api/leads` with `form: "calculator"`, which saves a lead and links it to the visitor's cookie. Each calculation then stores that `lead_id`.
+Before every estimate, a popup asks for the visitor's details. Its text and fields are set in the admin panel under Forms. It posts to `/api/leads` with `form: "calculator"`, which saves a lead and links it to the visitor's cookie. Each calculation then stores that `lead_id`.
 
 ## Adding voice elsewhere
 

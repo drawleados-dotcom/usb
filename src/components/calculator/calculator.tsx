@@ -72,8 +72,6 @@ export function Calculator({ config, disclaimer, voiceEnabled, formText, formFie
   const [shown, setShown] = useState<Shown | null>(null);
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  /** Asked once per page visit, then changes can be recalculated freely. */
-  const [introduced, setIntroduced] = useState(false);
   const [asking, setAsking] = useState(false);
   const [saves, setSaves] = useState(0);
   const card = useRef<HTMLDivElement>(null);
@@ -132,11 +130,13 @@ export function Calculator({ config, disclaimer, voiceEnabled, formText, formFie
   function submit() {
     if (busy) return;
     if (!valid) return go(errors.plotArea || errors.builtUpArea ? 0 : errors.floors ? 1 : errors.package ? 2 : 3);
-    if (!introduced) return setAsking(true);
-    finish();
+    // Asked every time, because several people may use the same device.
+    setAsking(true);
   }
 
-  async function finish(justSent = false) {
+  /** Runs once their details are sent. */
+  async function finish() {
+    if (busy) return;
     const estimate = calculate(config, input);
     setBusy(true);
     setSaveError(null);
@@ -145,11 +145,6 @@ export function Calculator({ config, disclaimer, voiceEnabled, formText, formFie
       setSaves((count) => count + 1);
     } catch (error) {
       const failure = error instanceof ApiError ? error : new ApiError("Your estimate couldn’t be saved.");
-      // The server doesn't have their details, for example because cookies were cleared.
-      if (failure.status === 428 && !justSent) {
-        setBusy(false);
-        return setAsking(true);
-      }
       setSaveError(failure.message);
       // Out-of-date rates or refused inputs mean this estimate would be wrong.
       if (failure.status === 409 || failure.status === 422) return setBusy(false);
@@ -471,7 +466,7 @@ export function Calculator({ config, disclaimer, voiceEnabled, formText, formFie
                 variant="light"
                 className="border border-black/20 text-[16px] text-ink md:text-[16px]"
                 disabled={busy}
-                onClick={submit}
+                onClick={finish}
               >
                 {busy ? "Saving…" : "Save again"}
               </Button>
@@ -505,10 +500,9 @@ export function Calculator({ config, disclaimer, voiceEnabled, formText, formFie
         onOpenChange={setAsking}
         onSent={() => {
           setAsking(false);
-          setIntroduced(true);
           // They have just left their details, so the enquiry popup shouldn't open by itself.
           markSeen();
-          finish(true);
+          finish();
         }}
       />
       <History version={saves} onOpen={openSaved} />
